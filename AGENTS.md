@@ -1,0 +1,82 @@
+# Repository Workflow Rules
+
+## Language Policy
+1. **Internal workflow & prompts:** All internal agent reasoning, task descriptions, subagent delegations, and tool invocations must be in English for maximum token efficiency and instruction precision.
+2. **User responses:** Final answers delivered to the user must be concise and written in Russian.
+
+## Cyrillic and Encoding Integrity (Strict)
+1. **Preserve Cyrillic verbatim:** NEVER translate, transliterate, distort, or rephrase existing Cyrillic text in user files, comments, strings, documentation, commit messages, or filenames unless explicitly ordered by the user.
+2. **File and path names:** NEVER rename or transliterate files, directories, or paths that contain Cyrillic characters (e.g. `K:\АНКО`, `K:\ГУАП`, `ТРЕБОВАНИЯ_К_ОФОРМЛЕНИЮ.md`). Always use exact verbatim paths.
+3. **UTF-8 and encoding hygiene:**
+   - All file writes and edits must strictly preserve valid UTF-8 encoding without BOM unless the target file specifically requires otherwise.
+   - In terminal/PowerShell operations touching Cyrillic paths or file contents, ensure proper UTF-8 handling (e.g. `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`).
+   - Do NOT run destructive encoding conversions or regexes that mangle Russian characters or replace them with question marks/mojibake (`????`, `РџСЂРёРІРµС‚`).
+4. **Tool edits in mixed text:** When editing files containing Russian text via `Edit`, match the exact existing strings verbatim including spaces, letter cases, and punctuation. Do not replace Russian quotes, dashes, or words with approximations.
+
+## Clarify Only Significant Ambiguities
+Before implementing, clarify only questions that noticeably affect results, architecture, compatibility, or touched files. Do not ask questions if answers can be reliably derived from code, tests, docs, or previous context. For reversible minor choices, pick the simplest option, state the assumption, and proceed.
+
+## Economical Request Execution
+Aim for verifiable results with minimal redundant repository reading, duplicated work, and model token usage.
+
+## TODO Requests and Unrequested Implementation
+1. **"TODO" means a comment, not a task.** If the user asks to add a TODO («добавить TODO», «сделай TODO», "add a TODO"), the ONLY deliverable is a TODO comment in the relevant code (and, if applicable, a short registration in the active plan file `tmp/active-plan.md`). DO NOT start implementing the feature, DO NOT expand scope, DO NOT produce working code for it. If details for the TODO wording are missing, ask.
+2. **Never implement "отсебятина" (guessed scope).** If a request lacks details that materially affect the result (which entity/screens/UX, what behavior), ask clarifying questions FIRST and wait for the user's answer. When in doubt between implementing and asking — ask. A DEMO-mode feature must be confirmed with the user before implementation unless it was explicitly ordered («делай», «реализуй», concrete steps).
+
+## Warning Before External Path Access
+Before any tool call (read, write, execute) targeting paths outside the workspace root, the agent MUST explicitly explain in the message text the purpose and reason for this access so the user understands why permission is requested.
+
+## Frontend Rules
+1. Do not use absolute positioning (`position: absolute`). Build layouts with Flexbox, CSS Grid, and document flow.
+2. Do not hardcode dimensions and margins in pixels. Maintain responsive design using relative units (`%`, `vh`, `vw`, `rem`, `em`), adaptive functions (`clamp`, `min`, `max`), and breakpoints.
+3. Verify modified interfaces at multiple viewport sizes and do not tie layouts to a single resolution.
+
+## C# Style Rules
+1. **XML doc comments:** all public and internal types, methods, properties, and enums must carry `/// <summary>` XML doc comments in the language of the codebase; add `<param>`/`<returns>` where meaningful.
+2. **File size:** keep source files up to ~600 lines; split files by logical meaning instead of letting them grow.
+3. **#region blocks:** group logically related members into `#region` blocks in larger files.
+4. **No over-engineering:** minimal sufficient code only — no speculative abstractions, extra layers, or unused flexibility; reuse existing helpers.
+5. **Enforcement point:** these rules are checked BEFORE COMMITS (a single style pass over the full diff before staging), NOT continuously while writing code during regular work steps. During implementation, focus on function; run the style check once as part of pre-commit preparation and fix violations found there.
+
+## Pool, Role, and Model Marker
+1. Start every response with a text marker: `[ПУЛ: <level> | РОЛЬ: <role> | МОДЕЛЬ: <provider/model>]` (or `[POOL: ... | ROLE: ... | MODEL: ...]`).
+2. Mark every response, including subagent handoffs and role switches.
+3. When switching pools due to exhausted limits, state the reason and show the new marker:
+   `[ПУЛ: STRONG — limit exceeded, switching → MID | РОЛЬ: build-mid | МОДЕЛЬ: opencode/big-pickle]`
+4. Keep markers concise to avoid token waste.
+
+## Scoping and Task Boundaries
+1. Define concrete deliverables, acceptance criteria, and expected files upfront. Do not expand into adjacent improvements without a direct request.
+2. Search precise symbols via `rg` first, read only matching sections and immediate types. Do not re-read entire repositories or large files unnecessarily.
+3. Reuse existing implementations, test helpers, and documentation instead of reinventing mechanisms.
+4. Record unrelated defects in the final report as separate candidates; do not fix them in the current task.
+
+## Small Verifiable Stages
+1. One task must lead to one logically coherent change set. Do not mix launch profiles, UI, infra, and refactoring unless required for a single result.
+2. For large tasks, outline short stages and implement sequentially. Once verified, do not re-analyze a stage without new grounds.
+3. If the user replies only with "делай" ("do it"), execute the immediate uncompleted stage of the latest active plan, strictly in the agreed scope with the narrowest sufficient check. Do not auto-advance or expand scope.
+4. Keep changes minimal and sufficient. Avoid concurrent renaming, reformatting, or architectural refactoring.
+
+## Economical Verification and Test Hygiene
+1. Run the narrowest relevant check first: a single test, test class, or subproject. Full builds and test suites run only after broad changes or before final handoff.
+2. Do not rerun passing tests if related code has not changed.
+3. Diagnose errors first, then apply one coherent fix. Avoid random trial-and-error fixes with full rebuilds.
+4. **Prevent test bloat:** Scaffolding/throwaway tests written for intermediate algorithm verification must be filtered before finishing a stage. Remove trivial tests for wrappers, getters, and implementation details. Keep only tests for critical contracts and real regression protection.
+
+## Context Preservation Across Sessions
+1. In final reports, summarize concisely: what changed, what was verified, remaining risks or next step.
+2. Use current diff, recent commits, and existing notes. Do not restart research from scratch.
+3. Keep clean commits or clearly separated diffs before new major features.
+4. Use `tmp/active-plan.md` for plans with 3+ stages. Store only goal, scope, stages with status, completed checks, and immediate next stage. Remove upon task completion.
+5. Create temporary working files only in `.gitignore`-excluded paths (`tmp/`).
+
+## Reasoning Effort
+Use higher reasoning effort only for architecture, complex diagnostics, concurrency, data safety, and critical review. Use low or medium effort for searches, local edits, docs, and known test runs.
+
+## Agent Output Format
+Unless requested otherwise, the final user response must contain only:
+- Achieved result;
+- Changed files or key sections;
+- Executed verifications and results;
+- Real unresolved risks or one recommended next step.
+Do not add wordy descriptions of obvious actions, repeating specifications, or unrequested proposals. Output must be in Russian.

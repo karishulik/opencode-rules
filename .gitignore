@@ -1,0 +1,31 @@
+# Dependencies (installed by opencode itself, 52 MB)
+node_modules/
+bun.lock
+
+# Never commit credentials or local state
+auth.json
+*.env
+.env*
+*.key
+*.pem
+*.db
+*.sqlite
+*.sqlite3
+opencode.db*
+
+# Logs, caches, temp
+*.log
+logs/
+log/
+cache/
+tmp/
+temp/
+dist/
+build/
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
