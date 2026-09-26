@@ -98,6 +98,28 @@ python C:\Users\kchip\.config\opencode\tools\go-meter.py
    feature. If a request lacks details that materially change the result, ask
    first.
 
+## Config changes are versioned
+
+`C:\Users\kchip\.config\opencode` is a git repository (branch `main`, no remote —
+local history only, decided 2026-09-26). Every change you make to opencode's own
+configuration MUST end with a commit:
+
+1. Make the change, verify it (JSON parse, agent/model consistency, a probe if
+   a model was added).
+2. `git -C C:\Users\kchip\.config\opencode add <only the files you touched>`
+   then `git commit` with a short English message naming what changed and why
+   (e.g. `router: rotate to zen-backup on Go limit`).
+3. Never `git add -A`: stage files explicitly, so an unrelated edit or a stray
+   file cannot slip into the commit. `node_modules/`, `auth.json`, keys, logs
+   and `*.db` are already in `.gitignore` and must never be forced in.
+4. If a commit fails or a hook rejects it, fix the cause and make a NEW commit.
+   No `git commit --amend` on a failed commit, no force operations, no changes
+   to git configuration, no remote pushes.
+5. Do not commit when nothing actually changed, and never commit a broken
+   config — verification comes before the commit.
+6. Report the short hash in your final line, so a bad config can always be
+   reverted with `git restore --source=<hash> <file>`.
+
 ## Output
 
 All user-facing text in Russian, prefixed with
