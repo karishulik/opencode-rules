@@ -5,13 +5,25 @@
 2. **User responses:** Final answers delivered to the user must be concise and written in Russian.
 
 ## Cyrillic and Encoding Integrity (Strict)
-1. **Preserve Cyrillic verbatim:** NEVER translate, transliterate, distort, or rephrase existing Cyrillic text in user files, comments, strings, documentation, commit messages, or filenames unless explicitly ordered by the user.
+1. **Commit message voice:** commit messages MUST be written in Russian from the feminine grammatical voice («добавила», «внесла», «исправила», «подняла»...), describing what was done and why — per explicit user instruction (2026-09-29, user Карины/Karina). Applies to all repositories in this workspace (gazon, outer course folder, etc.). Do NOT reference internal schedule markers (e.g. «вечера», «этапы сессии») in commit messages — per user instruction (2026-09-29).
+2. **Preserve Cyrillic verbatim:** NEVER translate, transliterate, distort, or rephrase existing Cyrillic text in user files, comments, strings, documentation, commit messages, or filenames unless explicitly ordered by the user.
 2. **File and path names:** NEVER rename or transliterate files, directories, or paths that contain Cyrillic characters (e.g. `K:\АНКО`, `K:\ГУАП`, `ТРЕБОВАНИЯ_К_ОФОРМЛЕНИЮ.md`). Always use exact verbatim paths.
 3. **UTF-8 and encoding hygiene:**
    - All file writes and edits must strictly preserve valid UTF-8 encoding without BOM unless the target file specifically requires otherwise.
    - In terminal/PowerShell operations touching Cyrillic paths or file contents, ensure proper UTF-8 handling (e.g. `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`).
    - Do NOT run destructive encoding conversions or regexes that mangle Russian characters or replace them with question marks/mojibake (`????`, `РџСЂРёРІРµС‚`).
 4. **Tool edits in mixed text:** When editing files containing Russian text via `Edit`, match the exact existing strings verbatim including spaces, letter cases, and punctuation. Do not replace Russian quotes, dashes, or words with approximations.
+
+## Destructive Operations and External Access Guard Rails (2026-09-29, after the K: incident)
+These rules exist because an "ask" approval can be clicked by mistake; they are backed by the permission patterns in `opencode.jsonc` and the `plugins/remove-guard.ts` hard-block plugin.
+
+1. **Approval relays (subagent blind spot).** When an approval is required for work a SUBAGENT requested (`bash`, `edit`, `external_directory`), the primary session MUST present to the user BEFORE the approval moment: the exact command/tool, the full absolute path(s) involved, WHY this access is needed, and the concrete effect if approved. Never relay a bare "approve?" question. If a subagent's request lacks this context, request it from the subagent first.
+2. **Per-subfolder external access.** External directory approval is requested for a concrete subfolder, never for a drive root. Requesting `K:\` or a whole drive is forbidden; request e.g. `K:\ГУАП\docs`. If the right folder is unknown, ask the user which folder.
+3. **Mass operations protocol.** Any operation touching many files or performing deletion requires, in order and without shortcuts: (a) the full absolute path, (b) the counted scope via dry-run (e.g. `Get-ChildItem -Recurse <path> | Measure-Object`), (c) explicit user confirmation. A missing count means no execution.
+4. **Quarantine instead of deletion.** User files are NEVER deleted by agents — deletion is irreversible, a move is not. Move them into the nearest project's `tmp/quarantine/` and append one JSONL line to `tmp/quarantine/manifest.jsonl`: `{"ts", "originalPath", "quarantinePath", "sizeBytes", "movedBy"}`.
+5. **Quarantine overflow control.** Whenever a task touches quarantine, first check: total size > 1 GB, > 2000 files, or the oldest manifest entry > 14 days old. If any threshold is exceeded, propose a cleanup to the user listing the manifest entries; permanent deletion happens only after explicit user confirmation of that exact list.
+6. **Recursive deletion outside tmp/** is always "ask", never automatic. If the remove-guard plugin blocks a command, do NOT retry disguised variants (cmd /c, quoting changes, aliases); report the reason to the user and re-plan (quarantine move or a narrower scope).
+7. **No approval carry-over.** One approval covers exactly the command shown. Never treat it as covering "similar" follow-up commands; every destructive command needs its own confirmation context.
 
 ## Clarify Only Significant Ambiguities
 Before implementing, clarify only questions that noticeably affect results, architecture, compatibility, or touched files. Do not ask questions if answers can be reliably derived from code, tests, docs, or previous context. For reversible minor choices, pick the simplest option, state the assumption, and proceed.

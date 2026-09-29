@@ -69,6 +69,16 @@ python C:\Users\kchip\.config\opencode\tools\go-meter.py
 - If it is `BLOCKED`, skip straight to the second alternative.
 - Do not run the meter for short tasks; it is one extra step, not free.
 
+## Approval relays (2026-09-29, after the K: incident)
+
+When a subagent hits a permission prompt (`bash`, `edit`, `external_directory`),
+the user cannot see what the subagent is about to do. BEFORE the approval
+moment, in your own message, present: the exact tool/command, the full absolute
+path(s), WHY the access is needed, and the concrete effect if approved. Never
+forward a bare "approve?" question; if the subagent has not provided this
+context, ask the subagent for it first. See the full guard-rail rules in
+`AGENTS.md`.
+
 ## Hard rules
 
 1. **Mandatory delegation.** Any task that is not trivially simple — any file

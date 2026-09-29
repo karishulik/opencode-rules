@@ -9,10 +9,50 @@
     "auto": true,
     "tail_turns": 10
   },
+  "snapshot": true,
+  // Guard rails (2026-09-29, after the K: recursive-deletion incident).
+  // Rule order matters: opencode evaluates the LAST matching rule, so broad
+  // rules first, destructive patterns after. Per-agent `permission` overrides
+  // top-level, so agents must NOT redeclare "bash": "allow".
   "permission": {
     "edit": "allow",
-    "bash": "allow"
+    "bash": {
+      "*": "allow",
+      "git clean *": "ask",
+      "cmd *": "ask",
+      "cmd.exe *": "ask",
+      "powershell *": "ask",
+      "powershell.exe *": "ask",
+      "pwsh *": "ask",
+      "pwsh.exe *": "ask",
+      "ri *": "ask",
+      "rd *": "ask",
+      "rm *": "ask",
+      "rmdir *": "ask",
+      "del *": "ask",
+      "erase *": "ask",
+      "remove-item *": "ask",
+      "Remove-Item *": "ask",
+      "del /s *": "deny",
+      "del /s/q *": "deny",
+      "deltree *": "deny",
+      "format *": "deny",
+      "format-volume *": "deny",
+      "diskpart *": "deny",
+      "clear-disk *": "deny",
+      "mkfs*": "deny"
+    },
+    "external_directory": {
+      "*": "ask",
+      "K:\\**": "deny",
+      "k:\\**": "deny",
+      "K:\\АНКО\\**": "ask",
+      "K:\\ГУАП\\**": "ask"
+    }
   },
+  "plugin": [
+    "./plugins/remove-guard.ts"
+  ],
   "agent": {
     "build": {
       "description": "Main agent for direct work. GO pool: OpenCode Go / GLM-5.2 ($60/mo meter).",
@@ -75,8 +115,7 @@
       "model": "openai/gpt-5.6-sol-fast",
       "prompt": "{file:./agents/strong-implementer.md}",
       "permission": {
-        "edit": "allow",
-        "bash": "allow"
+        "edit": "allow"
       }
     },
     "implementer": {
@@ -85,8 +124,7 @@
       "model": "opencode-go/kimi-k2.7-code",
       "prompt": "{file:./agents/implementer.md}",
       "permission": {
-        "edit": "allow",
-        "bash": "allow"
+        "edit": "allow"
       }
     },
     "implementer-alt": {
@@ -95,8 +133,7 @@
       "model": "opencode-go/qwen3.7-plus",
       "prompt": "{file:./agents/implementer-alt.md}",
       "permission": {
-        "edit": "allow",
-        "bash": "allow"
+        "edit": "allow"
       }
     },
     "debugger": {
@@ -105,8 +142,7 @@
       "model": "opencode-go/glm-5.3",
       "prompt": "{file:./agents/debugger.md}",
       "permission": {
-        "edit": "allow",
-        "bash": "allow"
+        "edit": "allow"
       }
     },
     "debugger-alt": {
@@ -115,8 +151,7 @@
       "model": "opencode-go/qwen3.6-plus",
       "prompt": "{file:./agents/debugger-alt.md}",
       "permission": {
-        "edit": "allow",
-        "bash": "allow"
+        "edit": "allow"
       }
     },
     "tester": {
@@ -125,8 +160,7 @@
       "model": "opencode-go/minimax-m3",
       "prompt": "{file:./agents/tester.md}",
       "permission": {
-        "edit": "allow",
-        "bash": "allow"
+        "edit": "allow"
       }
     },
     "tester-alt": {
@@ -135,8 +169,7 @@
       "model": "opencode-go/qwen3.8-flash",
       "prompt": "{file:./agents/tester-alt.md}",
       "permission": {
-        "edit": "allow",
-        "bash": "allow"
+        "edit": "allow"
       }
     },
     "tech-writer": {
@@ -165,8 +198,7 @@
       "model": "opencode-go/longcat-2.0",
       "prompt": "{file:./agents/devops.md}",
       "permission": {
-        "edit": "allow",
-        "bash": "allow"
+        "edit": "allow"
       }
     },
     "summarizer": {
