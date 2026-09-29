@@ -47,7 +47,9 @@
       "K:\\**": "deny",
       "k:\\**": "deny",
       "K:\\АНКО\\**": "ask",
-      "K:\\ГУАП\\**": "ask"
+      "K:\\ГУАП\\**": "ask",
+      "K:\\azs-terminal\\**": "allow",
+      "k:\\azs-terminal\\**": "allow"
     }
   },
   "plugin": [
