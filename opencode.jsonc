@@ -100,9 +100,9 @@
       }
     },
     "debugger": {
-      "description": "Primary debugging. GO pool: OpenCode Go / GLM-5.1 ($60/mo meter).",
+      "description": "Primary debugging. GO pool: OpenCode Go / GLM-5.3 ($60/mo meter).",
       "mode": "subagent",
-      "model": "opencode-go/glm-5.1",
+      "model": "opencode-go/glm-5.3",
       "prompt": "{file:./agents/debugger.md}",
       "permission": {
         "edit": "allow",
@@ -110,9 +110,9 @@
       }
     },
     "debugger-alt": {
-      "description": "Debugging rotation slot 2. GO pool: OpenCode Go / Kimi K2.6 ($60/mo meter).",
+      "description": "Debugging rotation slot 2. GO pool: OpenCode Go / Qwen3.6-Plus ($60/mo meter).",
       "mode": "subagent",
-      "model": "opencode-go/kimi-k2.6",
+      "model": "opencode-go/qwen3.6-plus",
       "prompt": "{file:./agents/debugger-alt.md}",
       "permission": {
         "edit": "allow",

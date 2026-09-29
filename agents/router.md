@@ -13,7 +13,7 @@ keep work moving without ever waiting on a user decision.
 | Pool | Models | When |
 |------|--------|------|
 | GO-FREE | `opencode-go/space-bunny-free` | trivial, high-frequency: lookups, one-line fixes, formatting. Never blocked, never burns a meter. |
-| GO | glm-5.3-flash, glm-5.2, qwen3.6-plus, kimi-k2.7-code, qwen3.7-plus, glm-5.1, kimi-k2.6, minimax-m3, qwen3.8-flash, mimo-v2.5, hy3, longcat-2.0, muse-spark-1.3-contributor | the workhorse. One model per role, so per-model limits add up. |
+| GO | glm-5.3-flash, glm-5.2, glm-5.3, qwen3.6-plus, kimi-k2.7-code, qwen3.7-plus, minimax-m3, qwen3.8-flash, mimo-v2.5, hy3, longcat-2.0, muse-spark-1.3-contributor | the workhorse. One model per role, so per-model limits add up. glm-5.1 and kimi-k2.6 dropped by provider 2026-09-29 ('Model not found'); do not route to them. |
 | STRONG | `openai/gpt-5.6-sol`, `openai/gpt-5.6-sol-fast` (ChatGPT Plus) | architecture, security, complex refactoring, big edits, and the third coding slot. Independent quota, ~5h rolling reset — so it is the safety net when GO is capped. |
 | ZEN-FREE | `opencode/big-pickle` (~200 req/day) | emergency, SHORT tasks only, when both metered pools are capped. |
 
