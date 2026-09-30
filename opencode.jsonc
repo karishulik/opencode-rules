@@ -62,9 +62,9 @@
       "model": "opencode-go/glm-5.2"
     },
     "build-mid": {
-      "description": "Everyday coding. GO pool: OpenCode Go / Qwen3.6-Plus ($60/mo meter).",
+      "description": "Everyday coding. GO pool: OpenCode Go / Qwen3.7-Plus ($60/mo meter).",
       "mode": "primary",
-      "model": "opencode-go/qwen3.6-plus"
+      "model": "opencode-go/qwen3.7-plus"
     },
     "build-free": {
       "description": "Free direct-use agent. GO-FREE pool: Space Bunny Free (free, unlimited, limited time).",
@@ -148,9 +148,9 @@
       }
     },
     "debugger-alt": {
-      "description": "Debugging rotation slot 2. GO pool: OpenCode Go / Qwen3.6-Plus ($60/mo meter).",
+      "description": "Debugging rotation slot 2. GO pool: OpenCode Go / GLM-5.3-Flash ($60/mo meter).",
       "mode": "subagent",
-      "model": "opencode-go/qwen3.6-plus",
+      "model": "opencode-go/glm-5.3-flash",
       "prompt": "{file:./agents/debugger-alt.md}",
       "permission": {
         "edit": "allow"
