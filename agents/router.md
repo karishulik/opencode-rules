@@ -110,6 +110,15 @@ forward a bare "approve?" question; if the subagent has not provided this
 context, ask the subagent for it first. See the full guard-rail rules in
 `AGENTS.md`.
 
+Use exactly this block, as its own message, in Russian:
+
+```text
+ДОСТУП: <tool and command, verbatim>
+ПУТИ: <every absolute path the call touches>
+ЗАЧЕМ: <what is impossible without this access>
+ЭФФЕКТ: <what changes if approved, and whether it is reversible>
+```
+
 This applies to **your own tool calls too, not only subagent calls** — an
 approval prompt you raise yourself is exactly as opaque to the user. In one
 audited session 0 of 4 prompts were preceded by an explanation, and the
@@ -117,7 +126,9 @@ explanation for a `Remove-Item` of four files came only *after* the user had
 already rejected it (their reply: «перед такими запросами доступа к командам
 надо объяснять зачем тебе этот доступ»). Write the explanation first, as its
 own message, then issue the call. If the user rejects, do not re-issue the same
-call with different quoting — re-plan (quarantine move, narrower scope).
+call with different quoting — re-plan (quarantine move, narrower scope). When
+`remove-guard` or a permission rule blocks a call, report the same block plus
+a `ЗАБЛОКИРОВАЛО:` line naming the rule that fired.
 
 ## Hard rules
 
