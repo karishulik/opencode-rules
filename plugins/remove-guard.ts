@@ -10,6 +10,9 @@ import type { Plugin } from "@opencode-ai/plugin"
 // Policy:
 // - Destructive command mentioning drive K: → always blocked. Permanent
 //   deletion on K: is done manually by the user, never by an agent.
+// - Relative deletion target while the call's working directory sits on K: →
+//   also blocked. Such a target necessarily resolves onto K:, so the absence of
+//   a literal "K:" in the command is not evidence that K: is untouched.
 // - Recursive deletion anywhere outside a tmp/Temp path → blocked (ask-level
 //   protection exists, but an accidental "ask" approval must not be enough).
 // - Drive-root targets (X:\* / X:\") in any deletion command → blocked.
@@ -62,10 +65,18 @@ const CATASTROPHIC = new RegExp(
 
 const K_DRIVE_ANY = /[Kk]:[\\/]/i
 
+// Absolute filesystem path anywhere in the command (drive-letter or UNC)
+const ABS_PATH = /(?:[a-z]:|\\\\)[\\/]([^\s"']|"[^"]*")+/i
+
 // tmp/Temp-ish location: recursion is tolerated there
 const TMP_ZONE = /[\\/](tmp|temp)([\\/]|$)|(^|[\s"'(=])(tmp|temp)([\\/]|$)/i
 
-function judge(command: string): Verdict {
+/** True when `p` is a drive-rooted path on drive K. */
+function isKPath(p: string): boolean {
+  return /^[Kk]:(\\?$|[\\/])/.test(p.trim())
+}
+
+export function judge(command: string, workdir?: string): Verdict {
   if (!DELETE_VERB.test(command) && !CATASTROPHIC.test(command)) return { kind: "ok" }
 
   if (CATASTROPHIC.test(command)) {
@@ -75,8 +86,6 @@ function judge(command: string): Verdict {
     }
   }
 
-  // Relative rm/git-clean inside workspaces (no absolute path + no dir syntax) is left
-  // to the permission layer ("rm *" = ask); the plugin blocks absolute-path dangers.
   const isRec = RECURSIVE_FLAG.test(command)
 
   if (K_DRIVE_ANY.test(command) && DELETE_VERB.test(command)) {
@@ -84,6 +93,18 @@ function judge(command: string): Verdict {
       kind: "block",
       reason:
         "remove-guard: deletion command touching drive K: is forbidden. Permanent deletion on K: is done manually by the user.",
+    }
+  }
+
+  // A relative target plus a working directory on K: deletes from K: even though
+  // the command never names the drive. Incident 2026-10-01 10:57: a relative
+  // `Remove-Item` of four project files passed this plugin untouched and only
+  // reached the "ask" permission pattern.
+  const hasAbsPath = ABS_PATH.test(command)
+  if (!hasAbsPath && workdir && isKPath(workdir) && !TMP_ZONE.test(command)) {
+    return {
+      kind: "block",
+      reason: `remove-guard: deletion with a relative target resolves inside the working directory "${workdir}" on drive K:, where permanent deletion is done manually by the user. Move the files to tmp/quarantine/ and append a line to tmp/quarantine/manifest.jsonl, or ask the user to delete them.`,
     }
   }
 
@@ -96,9 +117,8 @@ function judge(command: string): Verdict {
         reason: `remove-guard: deletion of a drive/UNC ROOT is forbidden (${command.slice(0, 160)}).`,
       }
     }
-    // Relative rm/git-clean inside workspaces (no absolute path + no dir syntax) is left
-    // to the permission layer ("rm *" = ask); the plugin blocks absolute-path dangers.
-    const hasAbsPath = /(?:[a-z]:|\\\\)[\\/]([^\s"']|"[^"]*")+/i.test(command)
+    // Relative rm/git-clean with an unknown (non-K:) base dir is left to the
+    // permission layer ("rm *" = ask); the plugin blocks absolute-path dangers.
     if (!hasAbsPath) return { kind: "ok" }
     if (isRec && !TMP_ZONE.test(command)) {
       return {
@@ -116,9 +136,11 @@ export const RemoveGuard: Plugin = async () => {
   return {
     "tool.execute.before": async (input, output) => {
       if (input.tool !== "bash") return
-      const command = String((output.args as { command?: unknown } | undefined)?.command ?? "")
+      const args = (output.args ?? {}) as { command?: unknown; workdir?: unknown; cwd?: unknown }
+      const command = String(args.command ?? "")
       if (!command) return
-      const verdict = judge(command)
+      const base = [args.workdir, args.cwd].find((v): v is string => typeof v === "string" && v.length > 0)
+      const verdict = judge(command, base)
       if (verdict.kind === "block") {
         throw new Error(verdict.reason)
       }
