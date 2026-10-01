@@ -17,13 +17,23 @@
 ## Destructive Operations and External Access Guard Rails (2026-09-29, after the K: incident)
 These rules exist because an "ask" approval can be clicked by mistake; they are backed by the permission patterns in `opencode.jsonc` and the `plugins/remove-guard.ts` hard-block plugin.
 
-1. **Approval relays (subagent blind spot).** When an approval is required for work a SUBAGENT requested (`bash`, `edit`, `external_directory`), the primary session MUST present to the user BEFORE the approval moment: the exact command/tool, the full absolute path(s) involved, WHY this access is needed, and the concrete effect if approved. Never relay a bare "approve?" question. If a subagent's request lacks this context, request it from the subagent first.
+1. **Approval relays (subagent blind spot).** An approval prompt tells the user only THAT access is requested, never WHY. Before ANY call that can raise a prompt — `bash` with a gated pattern, `edit` outside the workspace, `external_directory` — the primary session MUST send its OWN message containing this block, and only then make the call:
+
+   ```text
+   ДОСТУП: <tool and command, verbatim>
+   ПУТИ: <every absolute path the call touches>
+   ЗАЧЕМ: <what is impossible without this access>
+   ЭФФЕКТ: <what changes if approved, and whether it is reversible>
+   ```
+
+   The block must be its own message BEFORE the call. Hard requirements: a subagent's own text does NOT count, because the user never sees it — the primary session relays it verbatim; an explanation written AFTER a rejection does not count as the reason for that request; if the user replies that she was not told why, the format was wrong, so fix the format instead of re-issuing the same call. When `remove-guard` or a permission rule blocks a call, report it with the same block plus a `ЗАБЛОКИРОВАЛО:` line naming the rule — never re-try it in disguise.
 2. **Per-subfolder external access.** External directory approval is requested for a concrete subfolder, never for a drive root. Requesting `K:\` or a whole drive is forbidden; request e.g. `K:\ГУАП\docs`. If the right folder is unknown, ask the user which folder.
 3. **Mass operations protocol.** Any operation touching many files or performing deletion requires, in order and without shortcuts: (a) the full absolute path, (b) the counted scope via dry-run (e.g. `Get-ChildItem -Recurse <path> | Measure-Object`), (c) explicit user confirmation. A missing count means no execution.
 4. **Quarantine instead of deletion.** User files are NEVER deleted by agents — deletion is irreversible, a move is not. Move them into the nearest project's `tmp/quarantine/` and append one JSONL line to `tmp/quarantine/manifest.jsonl`: `{"ts", "originalPath", "quarantinePath", "sizeBytes", "movedBy"}`.
 5. **Quarantine overflow control.** Whenever a task touches quarantine, first check: total size > 1 GB, > 2000 files, or the oldest manifest entry > 14 days old. If any threshold is exceeded, propose a cleanup to the user listing the manifest entries; permanent deletion happens only after explicit user confirmation of that exact list.
 6. **Recursive deletion outside tmp/** is always "ask", never automatic. If the remove-guard plugin blocks a command, do NOT retry disguised variants (cmd /c, quoting changes, aliases); report the reason to the user and re-plan (quarantine move or a narrower scope).
 7. **No approval carry-over.** One approval covers exactly the command shown. Never treat it as covering "similar" follow-up commands; every destructive command needs its own confirmation context.
+8. **Never hide the command body, never burn uncommitted work.** Guard rails can only judge the command text an agent actually shows. Running a script file that lives on drive K: through an interpreter (`powershell -File …`, `python x.py`, `node x.mjs`, `cmd /c x.bat`) hides the real commands from every rule above, so `remove-guard` blocks it: put generated helper scripts in `C:\Users\kchip\AppData\Local\Temp\opencode` or pass the commands inline. `git checkout --`, `git restore`, `git reset --hard`, `git stash drop|clear` and `git push --force` destroy work that no quarantine entry can recover, so they are blocked on K: and whenever the working directory is unknown. Inline code (`python -c`, `powershell -Command "…"`) is visible and is judged normally.
 
 ## Clarify Only Significant Ambiguities
 Before implementing, clarify only questions that noticeably affect results, architecture, compatibility, or touched files. Do not ask questions if answers can be reliably derived from code, tests, docs, or previous context. For reversible minor choices, pick the simplest option, state the assumption, and proceed.
@@ -37,6 +47,8 @@ Aim for verifiable results with minimal redundant repository reading, duplicated
 
 ## Warning Before External Path Access
 Before any tool call (read, write, execute) targeting paths outside the workspace root, the agent MUST explicitly explain in the message text the purpose and reason for this access so the user understands why permission is requested.
+
+"Explain" means the four-field `ДОСТУП: / ПУТИ: / ЗАЧЕМ: / ЭФФЕКТ:` block from guard-rail rule 1, in Russian, as its own message, emitted before the call. A generic line ("нужно проверить файл", "для теста"), a reason given only in the subagent's own output, or a reason written after the user already rejected the prompt do not satisfy this rule. If the user says she was not told why, the format was wrong — fix the format, do not simply re-ask.
 
 ## Frontend Rules
 1. Do not use absolute positioning (`position: absolute`). Build layouts with Flexbox, CSS Grid, and document flow.

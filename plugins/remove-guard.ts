@@ -18,6 +18,11 @@ import type { Plugin } from "@opencode-ai/plugin"
 // - Drive-root targets (X:\* / X:\") in any deletion command → blocked.
 // - format / diskpart / clear-disk → always blocked (belt and braces; the
 //   permission layer already denies them).
+// - Unrecoverable git operations on K: → blocked. `git checkout -- .` throws
+//   away uncommitted work that no quarantine manifest can recover (incident
+//   2026-09-29 19:30, before these rules existed).
+// - Interpreter/script indirection that hides the command body from this scan
+//   → blocked when the script lives on K:. See SCRIPT_RUNNER.
 
 type Verdict = { kind: "ok" } | { kind: "block"; reason: string }
 
@@ -63,6 +68,30 @@ const CATASTROPHIC = new RegExp(
   "i",
 )
 
+// Git operations whose loss is unrecoverable from the working copy alone.
+// `git checkout <branch>` (branch switch) is deliberately NOT matched.
+const DESTRUCTIVE_GIT = new RegExp(
+  [
+    String.raw`\bgit\s+checkout\s+(--\s*\S|\.\s*$)`,
+    String.raw`\bgit\s+restore\b`,
+    String.raw`\bgit\s+reset\b[^|;&\n]*--hard`,
+    String.raw`\bgit\s+stash\s+(drop|clear|pop)\b`,
+    String.raw`\bgit\s+push\b[^|;&\n]*(--force\b|-f\b)`,
+  ].join("|"),
+  "i",
+)
+
+/**
+ * Interpreter invocation that runs a script FILE: the real command body is then
+ * invisible both to this scan and to the permission patterns (which see only the
+ * wrapper, e.g. `powershell *`). Inline code (`-c`, `-Command`) is deliberately
+ * NOT matched — its text is in the command and is judged by the rules above.
+ */
+const INTERPRETER =
+  /(?:^|[\s"'=(;&|])(?:cmd\.exe|cmd|powershell|pwsh|bash|zsh|python3|python|py|node|perl|ruby|sh)(?=$|[\s"'=])/i
+
+const SCRIPT_FILE_ANYWHERE = /[^\s"';|()]+\.(?:ps1|bat|cmd|sh|py|pl|rb|mjs|cjs|js)\b/gi
+
 const K_DRIVE_ANY = /[Kk]:[\\/]/i
 
 // Absolute filesystem path anywhere in the command (drive-letter or UNC)
@@ -76,8 +105,62 @@ function isKPath(p: string): boolean {
   return /^[Kk]:(\\?$|[\\/])/.test(p.trim())
 }
 
+/** True when `p` has no drive letter and no UNC prefix (so it follows the workdir). */
+function isRelativePath(p: string): boolean {
+  return !/^[A-Za-z]:/.test(p) && !p.startsWith("\\\\")
+}
+
+/**
+ * Unrecoverable git operation, judged against the location it runs in.
+ * Fails closed when the working directory is unknown: an irreversible operation
+ * is not worth guessing about.
+ */
+function judgeGit(command: string, workdir?: string): Verdict {
+  if (!DESTRUCTIVE_GIT.test(command)) return { kind: "ok" }
+  if (K_DRIVE_ANY.test(command) || (workdir !== undefined && isKPath(workdir))) {
+    return {
+      kind: "block",
+      reason:
+        "remove-guard: this git operation permanently throws away uncommitted work on drive K: (${command.slice(0, 120)}). No quarantine entry can recover it. Re-apply the edit, or ask the user to run it themselves.",
+    }
+  }
+  if (!workdir) {
+    return {
+      kind: "block",
+      reason:
+        "remove-guard: no working directory is known for a destructive git command (${command.slice(0, 120)}). Re-run it with an explicit workdir, or ask the user.",
+    }
+  }
+  return { kind: "ok" }
+}
+
+/**
+ * A script file on K: hides its body from every guard rail here. Block it and
+ * point at the scratch directory on C:, where the same script is allowed.
+ */
+function judgeScript(command: string, workdir?: string): Verdict {
+  if (!INTERPRETER.test(command)) return { kind: "ok" }
+  SCRIPT_FILE_ANYWHERE.lastIndex = 0
+  for (const hit of command.matchAll(SCRIPT_FILE_ANYWHERE)) {
+    const target = hit[0]
+    const onK = isKPath(target) || (isRelativePath(target) && (!workdir || isKPath(workdir)))
+    if (!onK) continue
+    return {
+      kind: "block",
+      reason: `remove-guard: "${target}" runs on drive K: through an interpreter, so its real commands cannot be inspected before execution. Put generated helper scripts in C:\\Users\\kchip\\AppData\\Local\\Temp\\opencode, pass the commands inline instead, or ask the user to run the script.`,
+    }
+  }
+  return { kind: "ok" }
+}
+
 export function judge(command: string, workdir?: string): Verdict {
-  if (!DELETE_VERB.test(command) && !CATASTROPHIC.test(command)) return { kind: "ok" }
+  // Script indirection hides the body from every other rule, so it is judged first.
+  const scriptVerdict = judgeScript(command, workdir)
+  if (scriptVerdict.kind === "block") return scriptVerdict
+
+  if (!DELETE_VERB.test(command) && !CATASTROPHIC.test(command) && !DESTRUCTIVE_GIT.test(command)) {
+    return { kind: "ok" }
+  }
 
   if (CATASTROPHIC.test(command)) {
     return {
@@ -85,6 +168,9 @@ export function judge(command: string, workdir?: string): Verdict {
       reason: "remove-guard: disk-level utility (format/diskpart/mkfs) is forbidden for agents.",
     }
   }
+
+  const gitVerdict = judgeGit(command, workdir)
+  if (gitVerdict.kind === "block") return gitVerdict
 
   const isRec = RECURSIVE_FLAG.test(command)
 
