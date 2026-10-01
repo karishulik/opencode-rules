@@ -1,6 +1,6 @@
 ---
 description: Unit/integration/end-to-end tests, free tier
-mode: subagent
+mode: primary
 model: opencode-go/space-bunny-free
 permission:
   edit: allow

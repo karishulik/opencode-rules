@@ -1,6 +1,6 @@
 ---
 description: Concrete functions and classes from a spec, free tier
-mode: subagent
+mode: primary
 model: opencode-go/space-bunny-free
 permission:
   edit: allow

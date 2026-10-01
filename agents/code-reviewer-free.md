@@ -1,6 +1,6 @@
 ---
 description: Code review: style, bugs, performance, security, free tier
-mode: subagent
+mode: primary
 model: opencode-go/space-bunny-free
 permission:
   edit: deny
