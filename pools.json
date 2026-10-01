@@ -60,7 +60,18 @@
     }
   },
   "rotation": {
-    "note": "The task tool cannot override a model, so every fallback in these chains is a separate configured subagent. Never re-launch the same agent/model after a limit error; move one step right in the chain. Do not wait for a reset when a free fallback exists — for long tasks, wait only if no fallback is left and the user is not blocked.",
+    "note": "The task tool cannot override a model, so every fallback in these chains is a separate configured subagent. Never re-launch the same agent/model after a quota error; move exactly ONE step right in the chain — skipping a step is a violation, not a shortcut. Do not wait for a reset while a free fallback exists; wait only when every step has actually failed and the user is not blocked.",
+    "exhaustion": {
+      "may_declare_exhausted_only_if": [
+        "EVERY agent in the chain has actually been called at least once for this task (a chain step that was never tried is not a step that failed)",
+        "each failure was a quota/limit/gateway error: GoUsageLimitError, 'Go usage limit exceeded', OpenAI 'usage limit has been reached', 'Forbidden: blocked by a gateway or proxy', Zen 'Free usage exceeded'",
+        "the last unavailable step is reported to the user by agent name with a one-line reason, and the task is left PENDING instead of being absorbed by the primary session"
+      ],
+      "not_a_quota_error": "'Model not found' means the CONFIG is wrong (the provider dropped or region-locked that model). Fix the model in opencode.jsonc, commit it, continue with the same agent. It does not consume a chain step and is never a reason to change pools.",
+      "user_blacklist": "When the user names ONE agent ('не вызывай implementer', 'don't use X now'), only that agent is blacklisted — continue at the NEXT step of the chain. This is never an instruction to do the work in the primary session.",
+      "never_do_the_work_yourself": "Do not replace a delegation with 'I will do it myself'. Hard rule 1 (mandatory delegation) has no rotation exception. Exception remains only: opencode's own configuration under ~/.config/opencode.",
+      "free_pools_are_chain_members": "go-free (`quick` = space-bunny-free) and zen-free (`zen-backup` = big-pickle) are ordinary steps of the chains, NOT emergency extras of last resort. `quick` takes trivial lookups, one-line fixes, formatting and single-file reads at any time — including while every metered pool is capped. Never burn a metered model on work `quick` can do."
+    },
     "coding": ["implementer", "implementer-alt", "strong-implementer", "zen-backup"],
     "debugging": ["debugger", "debugger-alt", "strong-implementer", "zen-backup"],
     "testing": ["tester", "tester-alt", "strong-implementer", "zen-backup"],

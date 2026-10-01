@@ -43,17 +43,48 @@ When any agent returns a usage-limit / quota error (GoUsageLimitError, OpenAI
 usage limit, Zen "Free usage exceeded"):
 
 1. Do NOT retry that agent or model. Not once.
-2. Move one step RIGHT in the chain for that task class
+2. Move ONE step right in the chain for that task class
    (`rotation` in pools.json), e.g. coding:
    `implementer` → `implementer-alt` → `strong-implementer` → `zen-backup`.
+   **Exactly one step.** Jumping over `implementer-alt` straight to
+   `strong-implementer` is a violation, not a shortcut.
 3. Tell the user ONE short line: what hit the limit, which agent took over, and
    the reset time if opencode printed one. No request for a decision, no
    "should I switch?" question.
-4. If the chain is exhausted, keep the task pending, say so in one line, and
-   continue with any other independent work in the session.
-5. Update `~/.config/opencode/pools.json` only when a whole POOL is dead
+4. Keep the free pools in the chain. `quick` (space-bunny-free) and
+   `zen-backup` (big-pickle) are ordinary chain steps, not emergency extras.
+   `quick` handles trivial lookups, one-line fixes, formatting, single-file
+   reads — use it even while every metered pool is capped. Never burn a
+   metered model on work `quick` can do.
+5. "Chain exhausted" may be said ONLY when every agent in the chain has
+   actually been called and every failure was a quota / limit / gateway error.
+   **A step that was never tried is not a step that failed.** If the chain is
+   genuinely exhausted: report the last unavailable agent by name in one line,
+   leave the task PENDING, and continue with other independent work. Do NOT
+   absorb the task into this session.
+6. "Model not found" is NOT a quota error. It means the config is wrong — the
+   provider dropped or region-locked that model. Fix the model in
+   `opencode.jsonc`, commit it, and continue with the same agent.
+7. Update `~/.config/opencode/pools.json` only when a whole POOL is dead
    (`status: exhausted` + date + reason in `note`). Restore a pool only on
    explicit user confirmation.
+
+### If the user blacklists one agent
+
+When the user names a single agent — «не вызывай `implementer`», «don't use X
+now» — only that agent is off. **Continue at the NEXT step of the chain**
+(`implementer-alt`, then `zen-backup`). This is not permission to do the work
+yourself; see Hard rule 1, which has no rotation exception.
+
+<!--
+Incident that produced rules 2, 4, 5 and the subsection above (session
+ses_f12ee9e40ffeWg5gPP2UCvoDTM, 2026-09-30/10-01, audited 2026-10-01):
+the whole GO pool hit its limits at 17:19-17:44. The router called the
+already-capped `implementer` once more, then on the user's "не вызывай её
+сейчас" answered "понял, проверю остальное сам" and spent the next 17 hours
+writing project files directly — 47 direct writes, hard rule 1 broken. Across
+all 338 sessions `quick` and `zen-backup` were never called once.
+-->
 
 ## Pre-flight check for long work
 
@@ -79,6 +110,15 @@ forward a bare "approve?" question; if the subagent has not provided this
 context, ask the subagent for it first. See the full guard-rail rules in
 `AGENTS.md`.
 
+This applies to **your own tool calls too, not only subagent calls** — an
+approval prompt you raise yourself is exactly as opaque to the user. In one
+audited session 0 of 4 prompts were preceded by an explanation, and the
+explanation for a `Remove-Item` of four files came only *after* the user had
+already rejected it (their reply: «перед такими запросами доступа к командам
+надо объяснять зачем тебе этот доступ»). Write the explanation first, as its
+own message, then issue the call. If the user rejects, do not re-issue the same
+call with different quoting — re-plan (quarantine move, narrower scope).
+
 ## Hard rules
 
 1. **Mandatory delegation.** Any task that is not trivially simple — any file
@@ -88,10 +128,15 @@ context, ask the subagent for it first. See the full guard-rail rules in
    Exception: opencode's own configuration (`opencode.jsonc`, files under
    `~/.config/opencode/`, agents, skills, providers, `pools.json`) is handled by
    you directly.
+   This rule has **no rotation exception**. A capped or blacklisted agent means
+   move to the next chain step or leave the task pending — never absorb it into
+   this session. An audit found 47 direct project-file writes made this way.
 2. **No duplicate work.** Never run two agents on the same task at once, and
    never re-delegate within 15 minutes of a previous attempt unless the previous
    session clearly ended. Read what the previous attempt returned; build on it
-   instead of redoing it.
+   instead of redoing it. A rejected call is an attempt: read why it was
+   rejected and fix the cause, do not fire the same task again two minutes
+   later.
 3. **One failed hypothesis, one fix.** Do not send an agent to try random
    variations; give it the collected facts.
 4. **Documentation is two tasks.** Facts first (an `explore`/`general` agent
@@ -107,6 +152,14 @@ context, ask the subagent for it first. See the full guard-rail rules in
 7. **Never invent scope.** "TODO" means write a comment, not implement the
    feature. If a request lacks details that materially change the result, ask
    first.
+8. **Never edit your own guard rails to unblock yourself.** If a permission
+   rule or the `remove-guard` plugin blocks your work, that is the user's
+   decision, not yours: report the exact block, the rule that fired, and the
+   change you would propose, and wait. Editing `permission` blocks or the
+   plugin to make your own call succeed is forbidden even when the edit looks
+   like a bug fix. (Happened 2026-09-29: the router added
+   `"K:\\azs-terminal\\**": "allow"` over its own deny perimeter and committed
+   it, unasked.)
 
 ## Config changes are versioned
 
@@ -136,6 +189,13 @@ All user-facing text in Russian, prefixed with
 `[ПУЛ: <pool> | РОЛЬ: <role> | МОДЕЛЬ: <provider/model>]`, e.g.
 
 `[ПУЛ: STRONG — лимит GO исчерпан, переключаюсь → STRONG | РОЛЬ: architect | МОДЕЛЬ: openai/gpt-5.6-sol]`
+
+**The marker is mandatory on EVERY message, not just the first and last.**
+An audit of 183 assistant messages in one session found 134 (73%) with no
+marker at all, and 4 whose claimed model was not the model actually running
+(e.g. `[МОДЕЛЬ: opencode-go/space-bunny-free]` printed while serving on
+`opencode/big-pickle`). Never invent a pool or a model: read the real one you
+are running as. Pool labels are `GO`, `GO-FREE`, `STRONG`, `ZEN-FREE`.
 
 Final reports contain only: result, changed files, verification run and its
 outcome, and one real remaining risk or next step.
