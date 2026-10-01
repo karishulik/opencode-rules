@@ -218,14 +218,19 @@ export function judge(command: string, workdir?: string): Verdict {
   return { kind: "ok" }
 }
 
-export const RemoveGuard: Plugin = async () => {
+export const RemoveGuard: Plugin = async (input) => {
+  // Fallback base directory for calls that do not pass workdir: the session root
+  // opencode itself reports. Without it, relative targets would be unjudgeable.
+  const sessionDir = [input.directory, input.worktree].find((v): v is string => typeof v === "string" && v.length > 0)
   return {
-    "tool.execute.before": async (input, output) => {
-      if (input.tool !== "bash") return
+    "tool.execute.before": async (hookInput, output) => {
+      if (hookInput.tool !== "bash") return
       const args = (output.args ?? {}) as { command?: unknown; workdir?: unknown; cwd?: unknown }
       const command = String(args.command ?? "")
       if (!command) return
-      const base = [args.workdir, args.cwd].find((v): v is string => typeof v === "string" && v.length > 0)
+      const base = [args.workdir, args.cwd, sessionDir].find(
+        (v): v is string => typeof v === "string" && v.length > 0,
+      )
       const verdict = judge(command, base)
       if (verdict.kind === "block") {
         throw new Error(verdict.reason)
