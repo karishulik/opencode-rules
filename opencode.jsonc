@@ -225,7 +225,7 @@
     },
     "implementer-free": {
       "description": "Coding on the free Space Bunny tier. Used while the GO and STRONG pools are exhausted.",
-      "mode": "primary",
+      "mode": "all",
       "model": "opencode-go/space-bunny-free",
       "prompt": "{file:./agents/implementer-free.md}",
       "permission": {
@@ -234,7 +234,7 @@
     },
     "debugger-free": {
       "description": "Debugging on the free Space Bunny tier. Used while the GO and STRONG pools are exhausted.",
-      "mode": "primary",
+      "mode": "all",
       "model": "opencode-go/space-bunny-free",
       "prompt": "{file:./agents/debugger-free.md}",
       "permission": {
@@ -243,7 +243,7 @@
     },
     "tester-free": {
       "description": "Testing on the free Space Bunny tier. Used while the GO and STRONG pools are exhausted.",
-      "mode": "primary",
+      "mode": "all",
       "model": "opencode-go/space-bunny-free",
       "prompt": "{file:./agents/tester-free.md}",
       "permission": {
@@ -252,7 +252,7 @@
     },
     "code-reviewer-free": {
       "description": "Code review on the free Space Bunny tier. Never edits files.",
-      "mode": "primary",
+      "mode": "all",
       "model": "opencode-go/space-bunny-free",
       "prompt": "{file:./agents/code-reviewer-free.md}",
       "permission": {
@@ -261,7 +261,7 @@
     },
     "refactorer-free": {
       "description": "Structural refactoring on the free Space Bunny tier.",
-      "mode": "primary",
+      "mode": "all",
       "model": "opencode-go/space-bunny-free",
       "prompt": "{file:./agents/refactorer-free.md}",
       "permission": {
@@ -270,7 +270,7 @@
     },
     "tech-writer-free": {
       "description": "Documentation on the free Space Bunny tier.",
-      "mode": "primary",
+      "mode": "all",
       "model": "opencode-go/space-bunny-free",
       "prompt": "{file:./agents/tech-writer-free.md}",
       "permission": {
@@ -279,7 +279,7 @@
     },
     "devops-free": {
       "description": "Docker, CI/CD, deploy, infrastructure on the free Space Bunny tier.",
-      "mode": "primary",
+      "mode": "all",
       "model": "opencode-go/space-bunny-free",
       "prompt": "{file:./agents/devops-free.md}",
       "permission": {
