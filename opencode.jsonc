@@ -223,6 +223,69 @@
         "bash": "ask"
       }
     },
+    "implementer-free": {
+      "description": "Coding on the free Space Bunny tier. Used while the GO and STRONG pools are exhausted.",
+      "mode": "subagent",
+      "model": "opencode-go/space-bunny-free",
+      "prompt": "{file:./agents/implementer-free.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "debugger-free": {
+      "description": "Debugging on the free Space Bunny tier. Used while the GO and STRONG pools are exhausted.",
+      "mode": "subagent",
+      "model": "opencode-go/space-bunny-free",
+      "prompt": "{file:./agents/debugger-free.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "tester-free": {
+      "description": "Testing on the free Space Bunny tier. Used while the GO and STRONG pools are exhausted.",
+      "mode": "subagent",
+      "model": "opencode-go/space-bunny-free",
+      "prompt": "{file:./agents/tester-free.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "code-reviewer-free": {
+      "description": "Code review on the free Space Bunny tier. Never edits files.",
+      "mode": "subagent",
+      "model": "opencode-go/space-bunny-free",
+      "prompt": "{file:./agents/code-reviewer-free.md}",
+      "permission": {
+        "edit": "deny"
+      }
+    },
+    "refactorer-free": {
+      "description": "Structural refactoring on the free Space Bunny tier.",
+      "mode": "subagent",
+      "model": "opencode-go/space-bunny-free",
+      "prompt": "{file:./agents/refactorer-free.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "tech-writer-free": {
+      "description": "Documentation on the free Space Bunny tier.",
+      "mode": "subagent",
+      "model": "opencode-go/space-bunny-free",
+      "prompt": "{file:./agents/tech-writer-free.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "devops-free": {
+      "description": "Docker, CI/CD, deploy, infrastructure on the free Space Bunny tier.",
+      "mode": "subagent",
+      "model": "opencode-go/space-bunny-free",
+      "prompt": "{file:./agents/devops-free.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
     "router": {
       "description": "Default task router. Primary agent: analyzes complexity and routes to the right pool/agent.",
       "mode": "primary",
