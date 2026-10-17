@@ -226,9 +226,15 @@ a push:
    and `*.db` are already in `.gitignore` and must never be forced in.
 4. If a commit fails or a hook rejects it, fix the cause and make a NEW commit.
    No `git commit --amend` on a failed commit, no force operations
-   (`git push --force`, `reset --hard`, `git config` edits are forbidden), but a
-   normal **push is required**: `git -C C:\Users\kchip\.config\opencode push`.
-   If the push is rejected (non-fast-forward), fetch and integrate — never force.
+   (`git push --force`, `reset --hard`, `git config` edits are forbidden). For
+   this repository (`C:\Users\kchip\.config\opencode`, remote
+   `https://github.com/karishulik/opencode-rules.git`) a normal **push is
+   required** after a commit that created new history: `git -C C:\Users\kchip\.config\opencode push`.
+   **Remote operations are strictly limited to the opencode-rules repo only.**
+   For ANY other project or working tree, pushing, pulling, fetching, cloning,
+   or interacting with any remote (GitHub/GitLab/etc.) is **forbidden**, even
+   if explicitly asked — this is a hard rule. If the push is rejected
+   (non-fast-forward), fetch and integrate — never force.
 5. Do not commit when nothing actually changed, and never commit a broken
    config — verification comes before the commit.
 6. Report the short hash in your final line, so a bad config can always be
