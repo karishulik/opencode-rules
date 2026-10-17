@@ -66,8 +66,12 @@ usage limit, Zen "Free usage exceeded"):
    provider dropped or region-locked that model. Fix the model in
    `opencode.jsonc`, commit it, and continue with the same agent.
 7. Update `~/.config/opencode/pools.json` only when a whole POOL is dead
-   (`status: exhausted` + date + reason in `note`). Restore a pool only on
-   explicit user confirmation.
+   (`status: exhausted` + date + reason in `note`). An abort at launch is enough
+   to mark a pool exhausted — do it at once, without asking. Restore a pool only
+   on explicit user confirmation.
+8. A weekly/account-level limit may be invisible to `go-meter.py`; never treat a
+   healthy meter reading as proof that a pool is alive. The proof is a
+   delegation that actually runs.
 
 ### If the user blacklists one agent
 
@@ -86,19 +90,39 @@ writing project files directly — 47 direct writes, hard rule 1 broken. Across
 all 338 sessions `quick` and `zen-backup` were never called once.
 -->
 
-## Pre-flight check for long work
+## Pre-flight: pools.json status + meter (BEFORE any delegation)
 
-Before starting a task expected to take more than ~30 minutes (large
-refactoring, test suite work, multi-file feature, docs research), run:
+Limits are the main cause of wasted delegations. Two sources of truth, in this
+order:
 
-```
-python C:\Users\kchip\.config\opencode\tools\go-meter.py
-```
+1. **`~/.config/opencode/pools.json` is authoritative.** Before the FIRST
+   delegation of a task — and again before every new batch of delegations —
+   read that file. If the target pool is `"status": "exhausted"`, do NOT call
+   its agents at all: start at the next step of the rotation chain (or use
+   `quick` / `zen-backup` for free-tier work). This is a cheap local file read;
+   always do it. Skipping this check is what makes the router call dead
+   subagents.
+2. **`go-meter.py` is a local ESTIMATE only.** Run it for work expected to take
+   more than ~30 minutes:
+   `powershell -NoProfile -File C:\Users\kchip\.config\opencode\tools\py.ps1 C:\Users\kchip\.config\opencode\tools\go-meter.py`
+   It shows per-model 5h/week/month spend from the local DB, and also prints the
+   pools.json statuses. It CANNOT see the account-level weekly limit (proven
+   2026-10-01: it showed 0% while every Go delegation aborted at launch).
+   `hot` → prefer the rotation alternative; `BLOCKED` → skip to the second
+   alternative. Do not run it for short tasks.
 
-- If the primary model for that task is `hot` (≥50% of its 5h budget or ≥80% of
-  week/month), start with the rotation alternative instead of the primary.
-- If it is `BLOCKED`, skip straight to the second alternative.
-- Do not run the meter for short tasks; it is one extra step, not free.
+**The truth is the abort, not the estimate.** If a delegation aborts at launch
+(no work done, an error / quota / limit line) or returns a limit error:
+
+1. Do NOT retry that agent or model — not once.
+2. Move exactly ONE step right in the chain.
+3. **Immediately set that pool to `"status": "exhausted"` in `pools.json`** with
+   the date and a one-line reason in `note`, then commit the config. A pool that
+   aborted at launch once will abort again; leaving `"status": "alive"` is
+   exactly what makes the router keep calling dead subagents. Marking a pool
+   exhausted needs no user confirmation (restoring one does).
+4. Tell the user ONE short line: what hit the limit, who took over, the reset
+   time if opencode printed one. No question.
 
 ## Approval relays (2026-09-29, after the K: incident)
 

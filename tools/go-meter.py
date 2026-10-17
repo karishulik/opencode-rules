@@ -78,7 +78,24 @@ def main():
     total30 = sum(w30.values())
     print(f"\nTotal 30d metered usage: ${total30:.2f} (subscription is $10/mo; panels show the meter, not a bill)")
     con.close()
+    print_pools()
     return 0
+
+
+def print_pools():
+    """Print the authoritative pool statuses from pools.json (see router.md)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pools.json")
+    print("\n-- pools.json status (AUTHORITATIVE, checked before any delegation) --")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        for name, pool in data.get("pools", {}).items():
+            note = (pool.get("note") or "").split(".")[0][:80]
+            print(f"  {name:<8} {pool.get('status', '?'):<10} {note}")
+    except Exception as exc:  # noqa: BLE001 - diagnostic helper
+        print(f"  pools.json unreadable: {exc}")
+    print("  WARNING: the account-level WEEKLY limit is invisible locally.")
+    print("  If a delegation aborts at launch, trust the abort: set status=exhausted.")
 
 
 if __name__ == "__main__":
