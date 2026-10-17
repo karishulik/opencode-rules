@@ -14,6 +14,9 @@
   // Rule order matters: opencode evaluates the LAST matching rule, so broad
   // rules first, destructive patterns after. Per-agent `permission` overrides
   // top-level, so agents must NOT redeclare "bash": "allow".
+  // 2026-10-17: read-only roles keep an explicit "bash": "deny"
+  // (tech-writer, summarizer); every other agent INHERITS these patterns and
+  // must not set "bash": "ask", which would raise a prompt on every shell call.
   "permission": {
     "edit": "allow",
     "bash": {
@@ -84,8 +87,7 @@
       "model": "opencode-go/space-bunny",
       "prompt": "{file:./agents/quick.md}",
       "permission": {
-        "edit": "allow",
-        "bash": "ask"
+        "edit": "allow"
       }
     },
     "architect": {
@@ -94,8 +96,7 @@
       "model": "openai/gpt-5.6-sol",
       "prompt": "{file:./agents/architect.md}",
       "permission": {
-        "edit": "ask",
-        "bash": "ask"
+        "edit": "ask"
       }
     },
     "refactorer": {
@@ -104,8 +105,7 @@
       "model": "openai/gpt-5.6-sol",
       "prompt": "{file:./agents/refactorer.md}",
       "permission": {
-        "edit": "allow",
-        "bash": "ask"
+        "edit": "allow"
       }
     },
     "security-auditor": {
@@ -114,8 +114,7 @@
       "model": "openai/gpt-5.6-sol",
       "prompt": "{file:./agents/security-auditor.md}",
       "permission": {
-        "edit": "deny",
-        "bash": "ask"
+        "edit": "deny"
       }
     },
     "strong-implementer": {
@@ -197,8 +196,7 @@
       "model": "opencode-go/hy3",
       "prompt": "{file:./agents/code-reviewer.md}",
       "permission": {
-        "edit": "deny",
-        "bash": "ask"
+        "edit": "deny"
       }
     },
     "devops": {
@@ -226,8 +224,7 @@
       "model": "opencode/big-pickle",
       "prompt": "{file:./agents/zen-backup.md}",
       "permission": {
-        "edit": "ask",
-        "bash": "ask"
+        "edit": "ask"
       }
     },
     "implementer-free": {
