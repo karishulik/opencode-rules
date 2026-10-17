@@ -69,12 +69,12 @@
     "build-free": {
       "description": "Free direct-use agent. GO-FREE pool: Space Bunny Free (free, unlimited, limited time).",
       "mode": "primary",
-      "model": "opencode-go/space-bunny-free"
+      "model": "opencode-go/space-bunny"
     },
     "quick": {
       "description": "Trivial tasks, lookups, one-line fixes. GO-FREE pool: Space Bunny Free. Never blocks.",
       "mode": "subagent",
-      "model": "opencode-go/space-bunny-free",
+      "model": "opencode-go/space-bunny",
       "prompt": "{file:./agents/quick.md}",
       "permission": {
         "edit": "allow",
@@ -226,7 +226,7 @@
     "implementer-free": {
       "description": "Coding on the free Space Bunny tier. Used while the GO and STRONG pools are exhausted.",
       "mode": "all",
-      "model": "opencode-go/space-bunny-free",
+      "model": "opencode-go/space-bunny",
       "prompt": "{file:./agents/implementer-free.md}",
       "permission": {
         "edit": "allow"
@@ -235,7 +235,7 @@
     "debugger-free": {
       "description": "Debugging on the free Space Bunny tier. Used while the GO and STRONG pools are exhausted.",
       "mode": "all",
-      "model": "opencode-go/space-bunny-free",
+      "model": "opencode-go/space-bunny",
       "prompt": "{file:./agents/debugger-free.md}",
       "permission": {
         "edit": "allow"
@@ -244,7 +244,7 @@
     "tester-free": {
       "description": "Testing on the free Space Bunny tier. Used while the GO and STRONG pools are exhausted.",
       "mode": "all",
-      "model": "opencode-go/space-bunny-free",
+      "model": "opencode-go/space-bunny",
       "prompt": "{file:./agents/tester-free.md}",
       "permission": {
         "edit": "allow"
@@ -253,7 +253,7 @@
     "code-reviewer-free": {
       "description": "Code review on the free Space Bunny tier. Never edits files.",
       "mode": "all",
-      "model": "opencode-go/space-bunny-free",
+      "model": "opencode-go/space-bunny",
       "prompt": "{file:./agents/code-reviewer-free.md}",
       "permission": {
         "edit": "deny"
@@ -262,7 +262,7 @@
     "refactorer-free": {
       "description": "Structural refactoring on the free Space Bunny tier.",
       "mode": "all",
-      "model": "opencode-go/space-bunny-free",
+      "model": "opencode-go/space-bunny",
       "prompt": "{file:./agents/refactorer-free.md}",
       "permission": {
         "edit": "allow"
@@ -271,7 +271,7 @@
     "tech-writer-free": {
       "description": "Documentation on the free Space Bunny tier.",
       "mode": "all",
-      "model": "opencode-go/space-bunny-free",
+      "model": "opencode-go/space-bunny",
       "prompt": "{file:./agents/tech-writer-free.md}",
       "permission": {
         "edit": "allow"
@@ -280,7 +280,7 @@
     "devops-free": {
       "description": "Docker, CI/CD, deploy, infrastructure on the free Space Bunny tier.",
       "mode": "all",
-      "model": "opencode-go/space-bunny-free",
+      "model": "opencode-go/space-bunny",
       "prompt": "{file:./agents/devops-free.md}",
       "permission": {
         "edit": "allow"

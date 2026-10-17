@@ -1,7 +1,7 @@
 ---
 description: Docker, CI/CD, deploy, infrastructure, free tier
 mode: all
-model: opencode-go/space-bunny-free
+model: opencode-go/space-bunny
 permission:
   edit: allow
 ---

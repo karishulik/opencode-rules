@@ -1,7 +1,7 @@
 ---
 description: Bug hunting and fixing, free tier
 mode: all
-model: opencode-go/space-bunny-free
+model: opencode-go/space-bunny
 permission:
   edit: allow
 ---
