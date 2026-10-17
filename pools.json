@@ -46,8 +46,8 @@
     "zen-free": {
       "provider": "opencode",
       "model": "opencode/big-pickle",
-      "status": "exhausted",
-      "note": "EMERGENCY ONLY since 2026-09-26 (201 requests used on 2026-09-25, cap reached). Zen free tier: ~200 requests/day, tracked per IP/device; official reset policy NOT published — it is not local midnight and not a strict 24h rolling window. Because Zen free is NOT part of the Go subscription, it is the only pool that can absorb work while both Go and ChatGPT Plus are capped — but only SHORT tasks (agent zen-backup, <= ~5 tool calls), because one heavy session can burn the whole daily budget. Restore to normal use only on explicit user confirmation.",
+      "status": "alive",
+      "note": "ALIVE, restored 2026-10-17 on explicit user confirmation (previous cap: 201 requests used on 2026-09-25). EMERGENCY ONLY for SHORT tasks: Zen free tier ~200 requests/day, tracked per IP/device; official reset policy NOT published — it is not local midnight and not a strict 24h rolling window. Because Zen free is NOT part of the Go subscription, it is the only pool that can absorb work while both Go and ChatGPT Plus are capped — but only SHORT tasks (agent zen-backup, <= ~5 tool calls), because one heavy session can burn the whole daily budget. Restore to normal use only on explicit user confirmation.",
       "agent_defaults": {
         "zen-backup": "opencode/big-pickle"
       }
