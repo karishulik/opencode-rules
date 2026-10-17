@@ -10,6 +10,7 @@ so this is good enough to decide when to rotate to another model.
 Usage:  python go-meter.py            (table + verdict)
         python go-meter.py --agent    (only rows for agents in opencode.jsonc)
 """
+import datetime
 import json
 import os
 import sqlite3
@@ -86,14 +87,29 @@ def print_pools():
     """Print the authoritative pool statuses from pools.json (see router.md)."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pools.json")
     print("\n-- pools.json status (AUTHORITATIVE, checked before any delegation) --")
+    stale = []
+    now = datetime.datetime.now()
     try:
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
         for name, pool in data.get("pools", {}).items():
             note = (pool.get("note") or "").split(".")[0][:80]
-            print(f"  {name:<8} {pool.get('status', '?'):<10} {note}")
+            checked = pool.get("checked_at")
+            age = None
+            if checked:
+                try:
+                    age = (now - datetime.datetime.fromisoformat(checked)).total_seconds()
+                except ValueError:
+                    age = None
+            if age is None or age > 3600:
+                stale.append(name)
+            stamp = "never" if age is None else "%.0fm ago" % (age / 60)
+            print(f"  {name:<8} {pool.get('status', '?'):<10} {stamp:<9} {note}")
     except Exception as exc:  # noqa: BLE001 - diagnostic helper
         print(f"  pools.json unreadable: {exc}")
+    if stale:
+        print(f"  STALE probes (never / >60m): {', '.join(stale)}")
+        print("  -> run tools/pool-probe.py --apply before delegating.")
     print("  WARNING: the account-level WEEKLY limit is invisible locally.")
     print("  If a delegation aborts at launch, trust the abort: set status=exhausted.")
 

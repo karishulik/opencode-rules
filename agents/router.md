@@ -65,13 +65,15 @@ usage limit, Zen "Free usage exceeded"):
 6. "Model not found" is NOT a quota error. It means the config is wrong — the
    provider dropped or region-locked that model. Fix the model in
    `opencode.jsonc`, commit it, and continue with the same agent.
-7. Update `~/.config/opencode/pools.json` only when a whole POOL is dead
-   (`status: exhausted` + date + reason in `note`). An abort at launch is enough
-   to mark a pool exhausted — do it at once, without asking. Restore a pool only
-   on explicit user confirmation.
-8. A weekly/account-level limit may be invisible to `go-meter.py`; never treat a
-   healthy meter reading as proof that a pool is alive. The proof is a
-   delegation that actually runs.
+7. `~/.config/opencode/pools.json` `status` is maintained **automatically** by
+   `tools/pool-probe.py` — never hand-edit a status without a probe. An abort at
+   launch is enough to set `exhausted` at once, without asking; a pool that
+   answers a probe is restored to `alive` the same way. Both directions need no
+   user confirmation: the user explicitly asked that the router notice pool state
+   by itself.
+8. A weekly/account-level limit is invisible to `go-meter.py`; a healthy meter
+   reading proves nothing. The proof that a pool is usable is a model that
+   actually answers — that is what `pool-probe.py` asks.
 
 ### If the user blacklists one agent
 
@@ -90,37 +92,48 @@ writing project files directly — 47 direct writes, hard rule 1 broken. Across
 all 338 sessions `quick` and `zen-backup` were never called once.
 -->
 
-## Pre-flight: pools.json status + meter (BEFORE any delegation)
+## Pre-flight: probe the pools (BEFORE any delegation)
 
-Limits are the main cause of wasted delegations. Two sources of truth, in this
-order:
+A stale pool status is the main cause of wasted delegations: the router calls
+subagents that abort at launch, or refuses a pool that has already recovered.
+The router must therefore notice pool state **by itself** — never wait for the
+user to report it.
 
-1. **`~/.config/opencode/pools.json` is authoritative.** Before the FIRST
-   delegation of a task — and again before every new batch of delegations —
-   read that file. If the target pool is `"status": "exhausted"`, do NOT call
-   its agents at all: start at the next step of the rotation chain (or use
-   `quick` / `zen-backup` for free-tier work). This is a cheap local file read;
-   always do it. Skipping this check is what makes the router call dead
-   subagents.
-2. **`go-meter.py` is a local ESTIMATE only.** Run it for work expected to take
-   more than ~30 minutes:
-   `powershell -NoProfile -File C:\Users\kchip\.config\opencode\tools\py.ps1 C:\Users\kchip\.config\opencode\tools\go-meter.py`
-   It shows per-model 5h/week/month spend from the local DB, and also prints the
-   pools.json statuses. It CANNOT see the account-level weekly limit (proven
-   2026-10-01: it showed 0% while every Go delegation aborted at launch).
-   `hot` → prefer the rotation alternative; `BLOCKED` → skip to the second
-   alternative. Do not run it for short tasks.
+1. **Probe first.** Before the FIRST delegation of a task, and again before every
+   new batch of delegations, run:
 
-**The truth is the abort, not the estimate.** If a delegation aborts at launch
-(no work done, an error / quota / limit line) or returns a limit error:
+   ```
+   powershell -NoProfile -File C:\Users\kchip\.config\opencode\tools\py.ps1 C:\Users\kchip\.config\opencode\tools\pool-probe.py --apply
+   ```
+
+   It asks every pool's model a one-word message and writes the result into
+   `pools.json` (`status`, `checked_at`, `probe_result`): a model that answers is
+   `alive`, a limit/quota answer is `exhausted`, a token/authorization answer is
+   `blocked` (needs the user to re-connect), "Model not found" is a config error.
+   It has a 20-minute TTL, so repeated calls are cheap; `--only go,strong` and
+   `--force` narrow or override it.
+2. **Then read `pools.json`.** If the target pool is `exhausted` or `blocked`, do
+   NOT call its agents: start at the next step of the rotation chain (or
+   `quick` / `zen-backup` for free-tier work). The probe updates the status for
+   you, so restoring an `exhausted` pool needs no user confirmation.
+3. **Confirm cost before long work.** For work expected to take more than ~30
+   minutes, also run `tools/go-meter.py` (it prints per-model 5h/week/month spend
+   and the live pool statuses). `hot` → prefer the rotation alternative;
+   `BLOCKED` → skip to the second alternative. The meter is a local estimate only
+   — it cannot see the account-level weekly limit.
+4. **Commit the probe result** (see "Config changes are versioned") so the status
+   change is in history.
+
+**The truth is a model that answers, not an estimate.** If a delegation aborts at
+launch (no work done, an error / quota / limit line) or returns a limit error:
 
 1. Do NOT retry that agent or model — not once.
 2. Move exactly ONE step right in the chain.
-3. **Immediately set that pool to `"status": "exhausted"` in `pools.json`** with
-   the date and a one-line reason in `note`, then commit the config. A pool that
-   aborted at launch once will abort again; leaving `"status": "alive"` is
-   exactly what makes the router keep calling dead subagents. Marking a pool
-   exhausted needs no user confirmation (restoring one does).
+3. **Immediately set that pool to `"exhausted"` in `pools.json`** (date + reason
+   in `note`), or simply re-run `pool-probe.py --apply --only <pool>` to record
+   it, then commit. No user confirmation — a pool that aborted once will abort
+   again, and leaving `status: alive` is exactly what makes the router keep
+   calling dead subagents.
 4. Tell the user ONE short line: what hit the limit, who took over, the reset
    time if opencode printed one. No question.
 
@@ -198,21 +211,24 @@ a `ЗАБЛОКИРОВАЛО:` line naming the rule that fired.
 
 ## Config changes are versioned
 
-`C:\Users\kchip\.config\opencode` is a git repository (branch `main`, no remote —
-local history only, decided 2026-09-26). Every change you make to opencode's own
-configuration MUST end with a commit:
+`C:\Users\kchip\.config\opencode` is a git repository: branch `main`, remote
+`origin` = `https://github.com/karishulik/opencode-rules.git` (added 2026-10-17).
+Every change you make to opencode's own configuration MUST end with a commit and
+a push:
 
 1. Make the change, verify it (JSON parse, agent/model consistency, a probe if
    a model was added).
 2. `git -C C:\Users\kchip\.config\opencode add <only the files you touched>`
-   then `git commit` with a short English message naming what changed and why
-   (e.g. `router: rotate to zen-backup on Go limit`).
+   then `git commit` — message in Russian, feminine voice, naming what changed
+   and why (per `AGENTS.md`; internal schedule markers are not mentioned).
 3. Never `git add -A`: stage files explicitly, so an unrelated edit or a stray
    file cannot slip into the commit. `node_modules/`, `auth.json`, keys, logs
    and `*.db` are already in `.gitignore` and must never be forced in.
 4. If a commit fails or a hook rejects it, fix the cause and make a NEW commit.
-   No `git commit --amend` on a failed commit, no force operations, no changes
-   to git configuration, no remote pushes.
+   No `git commit --amend` on a failed commit, no force operations
+   (`git push --force`, `reset --hard`, `git config` edits are forbidden), but a
+   normal **push is required**: `git -C C:\Users\kchip\.config\opencode push`.
+   If the push is rejected (non-fast-forward), fetch and integrate — never force.
 5. Do not commit when nothing actually changed, and never commit a broken
    config — verification comes before the commit.
 6. Report the short hash in your final line, so a bad config can always be
