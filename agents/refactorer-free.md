@@ -1,7 +1,7 @@
 ---
 description: Structural refactoring, free tier
 mode: all
-model: opencode-go/space-bunny
+model: opencode-go/minimax-m3.1-flash-free
 permission:
   edit: allow
 ---

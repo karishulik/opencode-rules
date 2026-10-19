@@ -1,7 +1,7 @@
 ---
 description: Trivial one-line tasks, lookups, formatting. Free unlimited model, never blocks.
 mode: subagent
-model: opencode-go/space-bunny
+model: opencode-go/minimax-m3.1-flash-free
 permission:
   edit: allow
   bash: ask
