@@ -31,6 +31,12 @@
 4. **Проверяй после записи:** нет BOM, кириллица цела (перечитай файл или `grep` известного слова). Для проверки JSONC не вырезай комментарии наивной regex — `//` внутри строки `https://…` ломает результат; используй стейт-машину.
 5. **Осторожно с inline-скриптами и `remove-guard`:** плагин судит текст команды, поэтому inline-скрипт, содержащий слова `format`/`diskpart`/`mkfs` (например, при правке permission-конфига), блокируется как disk-level utility — такой скрипт пиши файлом в `Temp\opencode` и запускай через хелпер.
 
+## Working with PDFs
+- Do NOT write a one-off Python/PowerShell script to extract PDF text.
+- Use the helper: `tools/pdf-extract.py` via `tools/py.ps1` (see skill `read-pdf`).
+- If `pymupdf` is missing, install once: `powershell -NoProfile -File C:\Users\kchip\.config\opencode\tools\py.ps1 -m pip install --user pymupdf`
+- For scanned/image-only PDFs, state explicitly that OCR is not configured here.
+
 ## Destructive Operations and External Access Guard Rails (2026-09-29, after the K: incident)
 These rules exist because an "ask" approval can be clicked by mistake; they are backed by the permission patterns in `opencode.jsonc` and the `plugins/remove-guard.ts` hard-block plugin.
 
