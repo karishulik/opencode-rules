@@ -46,7 +46,7 @@
         "security-auditor": "openai/gpt-5.6-sol",
         "strong-implementer": "openai/gpt-5.6-sol-fast"
       },
-      "checked_at": "2026-10-20T13:06:00",
+      "checked_at": "2026-10-20T14:39:09",
       "probe_result": "alive"
     },
     "zen-free": {

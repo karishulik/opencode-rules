@@ -35,28 +35,54 @@ def main():
     try:
         if args.pages:
             pages = []
+            bad_parts = []
             for part in args.pages.split(','):
                 part = part.strip()
-                if '-' in part:
-                    a,b = part.split('-',1)
-                    try:
-                        a_i = int(a)
-                        b_i = int(b)
-                    except ValueError:
+                if not part:
+                    continue
+                if '-' in part.lstrip('-'):
+                    # Range "A-B"; a leading sign is ignored so negatives do not
+                    # confuse the split. Reversed ranges are normalized.
+                    m = re.fullmatch(r'(-?\d+)\s*-\s*(-?\d+)', part)
+                    if not m:
+                        bad_parts.append(part)
                         continue
+                    a_i, b_i = int(m.group(1)), int(m.group(2))
+                    if a_i > b_i:
+                        # Reversed range: normalize instead of silently emitting nothing.
+                        print(
+                            f"WARNING: reversed page range '{part}' "
+                            f"normalized to {b_i}-{a_i}",
+                            file=sys.stderr,
+                        )
+                        a_i, b_i = b_i, a_i
                     for pg in range(a_i, b_i + 1):
                         pages.append(pg - 1)
                 else:
                     try:
-                        pages.append(int(part)-1)
+                        pages.append(int(part) - 1)
                     except ValueError:
-                        pass
+                        bad_parts.append(part)
+            if bad_parts:
+                print(
+                    f"WARNING: ignored unparsable --pages parts: {', '.join(bad_parts)}",
+                    file=sys.stderr,
+                )
+            if not pages:
+                print(
+                    f"ERROR: --pages '{args.pages}' yielded no valid page numbers.",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
         else:
             pages = range(len(doc))
 
         out_lines = []
+        skipped = []
         for i in pages:
-            if i < 0 or i >= len(doc): continue
+            if i < 0 or i >= len(doc):
+                skipped.append(i + 1)
+                continue
             page = doc[i]
             text = page.get_text("text")  # plain text
             if args.md:
@@ -64,8 +90,24 @@ def main():
             else:
                 out_lines.append(f"===== Page {i+1} =====\n\n{text}\n\n")
 
+        if skipped:
+            print(
+                f"WARNING: {len(skipped)} requested page(s) out of range "
+                f"1-{len(doc)} and skipped: {skipped}",
+                file=sys.stderr,
+            )
+
         content = "".join(out_lines)
         content = clean_text(content) if not args.md else content
+
+        # Empty output must not look like success: it silently produced nothing.
+        if not content.strip():
+            print(
+                f"ERROR: no text extracted (document has {len(doc)} page(s); "
+                f"requested {len(pages)}).",
+                file=sys.stderr,
+            )
+            sys.exit(1)
 
         if args.out:
             outp = pathlib.Path(args.out).resolve()
