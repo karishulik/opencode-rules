@@ -1,7 +1,7 @@
 ---
 description: Concrete functions and classes from a spec
 mode: subagent
-model: opencode-go/kimi-k2.7-code
+model: opencode-go/qwen3.7-plus
 permission:
   edit: allow
   bash: allow

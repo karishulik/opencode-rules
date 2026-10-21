@@ -1,7 +1,7 @@
 ---
 description: Coding rotation slot 2 when the primary implementer's model is capped.
 mode: subagent
-model: opencode-go/qwen3.7-plus
+model: opencode-go/kimi-k2.7-code
 permission:
   edit: allow
   bash: allow

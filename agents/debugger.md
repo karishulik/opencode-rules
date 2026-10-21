@@ -1,7 +1,7 @@
 ---
 description: Bug hunting and fixing, error analysis
 mode: subagent
-model: opencode-go/glm-5.3
+model: opencode-go/hy3
 permission:
   bash: allow
 ---

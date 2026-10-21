@@ -1,7 +1,7 @@
 ---
 description: Debugging rotation slot 2 when the primary debugger's model is capped.
 mode: subagent
-model: opencode-go/qwen3.6-plus
+model: opencode-go/glm-5.3
 permission:
   edit: allow
   bash: allow

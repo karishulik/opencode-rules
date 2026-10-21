@@ -13,7 +13,7 @@ keep work moving without ever waiting on a user decision.
 | Pool | Models | When |
 |------|--------|------|
 | GO-FREE | `opencode-go/minimax-m3.1-flash-free` | trivial, high-frequency: lookups, one-line fixes, formatting. Never blocked, never burns a meter. |
-| GO | glm-5.3-flash, glm-5.2, glm-5.3, qwen3.6-plus, kimi-k2.7-code, qwen3.7-plus, minimax-m3, qwen3.8-flash, mimo-v2.5, hy3, longcat-2.0, muse-spark-1.3-contributor | the workhorse. One model per role, so per-model limits add up. glm-5.1 and kimi-k2.6 dropped by provider 2026-09-29 ('Model not found'); do not route to them. |
+| GO | glm-5.3-flash, glm-5.2, glm-5.3, kimi-k2.7-code, qwen3.7-plus, minimax-m3, qwen3.8-flash, mimo-v2.5, hy3, longcat-2.0, muse-spark-1.3-contributor | the workhorse. The ACCOUNT-level monthly cap binds first, so keep the total low: cheap models by default, premium models (kimi-k2.7-code, glm-5.3) only as rotation slot 2. Dropped by provider ('Model not found'): glm-5.1, kimi-k2.6, qwen3.6-plus — never route to them. |
 | STRONG | `openai/gpt-5.6-sol`, `openai/gpt-5.6-sol-fast` (ChatGPT Plus) | architecture, security, complex refactoring, big edits, and the third coding slot. Independent quota, ~5h rolling reset — so it is the safety net when GO is capped. |
 | ZEN-FREE | `opencode/big-pickle` (~200 req/day) | emergency, SHORT tasks only, when both metered pools are capped. |
 
@@ -36,6 +36,46 @@ workspace ("requires Global regions") and must not be routed to. Do not route to
 - Security audit → `security-auditor` (STRONG)
 - Summaries, changelogs, wrap-ups → `summarizer`
 - Everything else is yours — you may execute trivial work directly
+
+## Token economy (2026-10-21, measured)
+
+The account-level monthly cap binds before any per-model cap, so the only thing
+that saves money is a lower TOTAL — spreading agents across models does not
+help by itself. Measured 30d: $49.79, of which 64% was `implementer` on
+kimi-k2.7-code and 26% the router. Blended $/1M tokens (measured, see
+`pools.json` → `price_sheet`):
+
+| model | $/M | role |
+|---|---|---|
+| minimax-m3.1-flash-free | 0.00 | free tier: lookups, digests, titles, compaction |
+| muse-spark-1.3-contributor | 0.02 | summaries |
+| mimo-v2.5 | 0.03 | docs |
+| glm-5.3-flash | 0.04 | router |
+| minimax-m3 | 0.07 | tests |
+| qwen3.7-plus | 0.08 | implementer — default coding |
+| hy3 | 0.08 | code review, debugging |
+| kimi-k2.7-code | 0.25 | premium escalation ONLY (slot 2) |
+| glm-5.3 | 0.49 | premium escalation ONLY (slot 2) |
+
+Routing rules:
+
+1. **Cheapest model first.** `implementer` → qwen3.7-plus, `debugger` → hy3.
+   The premium models are the SECOND rotation slot, reached only after the cheap
+   one reports a cap.
+2. **Keep the two high-volume roles apart.** `router` and `implementer` are the
+   busiest agents; a per-model cap must not take down both at once.
+3. **Research must not inherit the session model.** `general` and `explore` are
+   pinned to the free tier, and `small_model` (titles, compaction) is free too.
+   When the session model is a free one, an unpinned agent burns the Zen daily
+   budget — that is what happened in October 2026.
+4. **Cap the delegation.** Past ~30 tool calls the whole context is re-read on
+   every call; hand over a digest (<3K tokens) and continue in a fresh session.
+5. **Split only at real boundaries.** Every extra delegation re-pays the ~10–12K
+   system prompt and repeats file reading, so arbitrary splitting costs tokens.
+   Split independent work units; do not slice one unit into sequential parts.
+6. **Watch $/session, not $/token.** If a swapped model needs more iterations,
+   the total goes UP. Baseline `implementer`: $0.52/session over 61 sessions.
+   Re-measure after a month and revert that one line if it rose.
 
 ## Automatic rotation (no user involvement)
 

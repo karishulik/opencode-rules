@@ -69,6 +69,17 @@ These rules exist because an "ask" approval can be clicked by mistake; they are 
 ## Economical Request Execution
 Aim for verifiable results with minimal redundant repository reading, duplicated work, and model token usage.
 
+## Token Economy (2026-10-21, measured)
+The Go pool bills per model, but the ACCOUNT-level monthly cap binds first (it was hit at ~$50/30d), so spreading work across models saves nothing by itself — only a lower TOTAL does. Measured 30d spend was $49.79: 64% on one agent/model pair (`implementer` on `kimi-k2.7-code`), 26% on the router. Measured rates (blended $/1M tokens) live in `pools.json` → `price_sheet`.
+
+1. **Cheapest model that can do the job.** Default role models are the cheap tier; premium models (`kimi-k2.7-code` $0.25/M, `glm-5.3` $0.49/M) are ONLY the second rotation slot, reached after a cap. Never put a high-volume role on a premium model.
+2. **Context is re-read on every call.** A delegation re-sends its whole context on each tool call (measured 72–200K tokens/call), so a long delegation costs quadratically more per call. Cap a delegation at ~30 tool calls; past that, write a digest and continue in a fresh session.
+3. **Read narrow.** `rg` first, then only the matching lines and the immediate type. Never read whole files or whole directories "to be safe".
+4. **Briefs carry facts, not dumps.** A delegation prompt holds file:line facts and the acceptance criteria — no pasted file contents. Handover digest < 3K tokens.
+5. **Splitting is not a saving by itself.** Every extra delegation re-pays the ~10–12K system prompt and repeats file reading. Split only at real work-unit boundaries (independent units), never sequential slices of one unit.
+6. **Free tier first.** Lookups, formatting, digests, titles and compaction run on `minimax-m3.1-flash-free`. The research agents `general` and `explore` are pinned there and must not inherit the session model — that is what burned the Zen daily budget.
+7. **Measure $/session, not $/token.** A cheaper model that needs more iterations costs more overall. After a model swap, compare $/session per agent (baseline: `implementer` $0.52/session over 61 sessions/30d); if it rises, revert that one line.
+
 ## TODO Requests and Unrequested Implementation
 1. **"TODO" means a comment, not a task.** If the user asks to add a TODO («добавить TODO», «сделай TODO», "add a TODO"), the ONLY deliverable is a TODO comment in the relevant code (and, if applicable, a short registration in the active plan file `tmp/active-plan.md`). DO NOT start implementing the feature, DO NOT expand scope, DO NOT produce working code for it. If details for the TODO wording are missing, ask.
 2. **Never implement "отсебятина" (guessed scope).** If a request lacks details that materially affect the result (which entity/screens/UX, what behavior), ask clarifying questions FIRST and wait for the user's answer. When in doubt between implementing and asking — ask. A DEMO-mode feature must be confirmed with the user before implementation unless it was explicitly ordered («делай», «реализуй», concrete steps).
