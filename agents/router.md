@@ -102,9 +102,19 @@ usage limit, Zen "Free usage exceeded"):
    genuinely exhausted: report the last unavailable agent by name in one line,
    leave the task PENDING, and continue with other independent work. Do NOT
    absorb the task into this session.
-6. "Model not found" is NOT a quota error. It means the config is wrong — the
+6. "Model not found" is NOT a quota error. Usually the config is wrong — the
    provider dropped or region-locked that model. Fix the model in
    `opencode.jsonc`, commit it, and continue with the same agent.
+   **Verified exception (2026-10-21):** the OpenCode Desktop app build 1.19.3
+   fails EVERY delegation to an `opencode-go` model with `Model not found:
+   opencode-go/<model>. Did you mean: <model>?` — that build sends the
+   provider-prefixed id to the API, while the provider catalog stores bare ids.
+   The CLI build 1.18.29 performs the same delegation fine, and other providers
+   work inside the desktop app. So before renaming anything: check
+   `opencode models opencode-go` and try the CLI
+   (`opencode run --agent <agent> "<prompt>"`). If the CLI works, the config is
+   correct and the CLIENT is at fault — do not rename the model, do not rotate
+   pools; delegate through the CLI or restart the desktop app.
 7. `~/.config/opencode/pools.json` `status` is maintained **automatically** by
    `tools/pool-probe.py` — never hand-edit a status without a probe. An abort at
    launch is enough to set `exhausted` at once, without asking; a pool that
