@@ -59,7 +59,9 @@
       "K:\\АНКО\\**": "ask",
       "K:\\ГУАП\\**": "ask",
       "K:\\azs-terminal\\**": "allow",
-      "k:\\azs-terminal\\**": "allow"
+      "k:\\azs-terminal\\**": "allow",
+      "K:\\garvex\\azsonline\\**": "allow",
+      "k:\\garvex\\azsonline\\**": "allow"
     }
   },
   "plugin": [
