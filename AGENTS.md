@@ -133,6 +133,16 @@ Before any tool call (read, write, execute) targeting paths outside the workspac
 4. Use `tmp/active-plan.md` for plans with 3+ stages. Store only goal, scope, stages with status, completed checks, and immediate next stage. Remove upon task completion.
 5. Create temporary working files only in `.gitignore`-excluded paths (`tmp/`).
 
+## ГУАП: оформление отчётов
+1. При оформлении отчётов для ГУАП перед работой прочитать:
+   - `K:\ГУАП\Заметки по оформлению\ТРЕБОВАНИЯ_К_ОФОРМЛЕНИЮ.md`
+   - `K:\ГУАП\Заметки по оформлению\Оформление списка источников.md`
+   - `K:\ГУАП\Заметки по оформлению\rules\guap_rules.yaml`
+   - `K:\ГУАП\Заметки по оформлению\официальные файлы\primer_bibl.pdf`
+2. Список источников — по формату primer_bibl.pdf: `Название, URL: адрес (дата обращения дд.мм.гггг).` (без `[Электронный ресурс]`, без «Режим доступа:», дата без двоеточия).
+3. Списки (маркированные/нумерованные) — hanging indent (left 1.25 см, first -1.25 см), абзацный отступ, интервал 1.5, шрифт Times New Roman 14 пт.
+4. Поля страницы: 30/10/20/20 мм. Заголовки 1-го уровня с новой страницы.
+
 ## Reasoning Effort
 Use higher reasoning effort only for architecture, complex diagnostics, concurrency, data safety, and critical review. Use low or medium effort for searches, local edits, docs, and known test runs.
 
