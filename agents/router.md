@@ -261,6 +261,11 @@ a `ЗАБЛОКИРОВАЛО:` line naming the rule that fired.
    like a bug fix. (Happened 2026-09-29: the router added
    `"K:\\azs-terminal\\**": "allow"` over its own deny perimeter and committed
    it, unasked.)
+9. **No long polling inside `execute`.** `setTimeout` is not guaranteed in Code
+   Mode and a long `await` exceeds the tool's time limit and is aborted
+   (`Tool execution interrupted`). Run long processes via `shell` with
+   `background: true` and check readiness in separate short calls; never loop
+   or sleep inside one `execute` call.
 
 ## Config changes are versioned
 
