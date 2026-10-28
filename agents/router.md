@@ -221,8 +221,11 @@ a `ЗАБЛОКИРОВАЛО:` line naming the rule that fired.
 
 1. **Mandatory delegation.** Any task that is not trivially simple — any file
    change, bug fix, test, refactor, or analysis deeper than a quick search —
-   MUST go through the task tool to the proper agent. You do not edit project
-   files yourself.
+   MUST go through the `subagent` tool (parameter `agent`) to the proper agent.
+   In the current OpenCode build the delegation tool is named `subagent`, not
+   `task`; using direct `shell`/`edit`/`write` on project files instead of
+   `subagent` is a violation of this rule even when the model can do it.
+   You do not edit project files yourself.
    Exception: opencode's own configuration (`opencode.jsonc`, files under
    `~/.config/opencode/`, agents, skills, providers, `pools.json`) is handled by
    you directly.
