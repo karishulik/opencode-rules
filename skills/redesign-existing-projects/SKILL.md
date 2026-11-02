@@ -225,6 +225,17 @@ The single source of truth for this skill. Edit this section to adapt it to your
 | `text-8xl` | 96px | 1 |
 | `text-9xl` | 128px | 1 |
 
+## Project-specific adaptation: «Кудри вьются»
+
+Applies ONLY to the projects listed here. Every project NOT listed below stays
+on the generic values above — never let this brand leak into them by accident.
+
+- **Projects this applies to:** `K:\ГУАП\Информатика\ЛР4\кудрявый салон` (brandbook «Кудри вьются»).
+- **Fonts:** headings `NauryzRedKeds` — project file `fonts/nauryzredkeds-subset.woff2`, `font-family: "NauryzRedKeds"`; body `Onest` — Google Fonts CDN. For these projects the generic fonts Geist, Manrope, Geist Mono, Poppins are REMOVED from use — never apply them here.
+- **Palette:** `#FFFFF2` (background), `#4B2D25` (text, warm brown), `#661D24` (primary accent), `#E5A3B1` (soft), `#C7D8E2` (decorative cards). The dark background values above do not apply to these projects. Background gradients remain forbidden.
+- **Signature shape:** scalloped «облако» built with `mask-image` and an inline data-URI; `mask-clip` and `mask-origin` set to `border-box`; container `padding` ≥ scallop depth `+ 6px`; the shape's shadow only ever via `filter: drop-shadow(...)`, never `box-shadow`.
+- Spacing, radius, type scale, and motion stay on the generic values above.
+
 ---
 
 ## Credits

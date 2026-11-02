@@ -154,3 +154,10 @@ Unless requested otherwise, the final user response must contain only:
 - Executed verifications and results;
 - Real unresolved risks or one recommended next step.
 Do not add wordy descriptions of obvious actions, repeating specifications, or unrequested proposals. Output must be in Russian.
+
+## Дизайн-волны по бренд-буку «Кудри вьются»
+Перед любой бренд-волной (факты/код/проверка по бренд-буку, первично проект
+`K:\ГУАП\Информатика\ЛР4\кудрявый салон`) читать целиком
+`skills/BRAND-WAVE-PROTOCOL.md` в этом репозитории: три фазы Ф/К/В, якорь —
+`tmp/brand-tokens.md`, коммит после каждой принятой волны. Хардкодить бренд-токены
+в чужих проектах запрещено.

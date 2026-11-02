@@ -37,6 +37,32 @@ workspace ("requires Global regions") and must not be routed to. Do not route to
 - Summaries, changelogs, wrap-ups → `summarizer`
 - Everything else is yours — you may execute trivial work directly
 
+## Role → pool priority
+
+Every role must remain reachable no matter which pool is capped. The table
+fixes the PRIMARY pool per role and the cross-pool fallback order. The exact
+agent chains within a pool sit in `pools.json` → `rotation`; rotation rules
+(move ONE chain step) override this table.
+
+| Role (agent) | Pool priority: primary → fallbacks |
+|---|---|
+| router | GO glm-5.3-flash → STRONG gpt-5.6-sol-fast → ZEN-FREE big-pickle (short only) |
+| coding (implementer / build) | GO qwen3.7-plus → GO slot2 kimi-k2.7-code → STRONG gpt-5.6-sol-fast → ZEN-FREE (short) |
+| debugging | GO hy3 → GO slot2 glm-5.3 → STRONG → ZEN-FREE (short) |
+| testing | GO minimax-m3 → GO slot2 qwen3.8-flash → STRONG → ZEN-FREE (short) |
+| code review | GO hy3 → GO-FREE code-reviewer-free → STRONG → ZEN-FREE (short) |
+| documentation | GO mimo-v2.5 → GO-FREE tech-writer-free → STRONG → ZEN-FREE (short) |
+| devops / infra | GO longcat-2.0 → GO-FREE devops-free → STRONG → ZEN-FREE (short) |
+| architecture / refactor / security audit | STRONG gpt-5.6-sol → GO glm-5.3 → ZEN-FREE (short) |
+| research (general / explore) | GO-FREE minimax-m3.1-flash-free → GO glm-5.3-flash (while GO-FREE probe is erroring) → ZEN-FREE (short) |
+| trivia / one-liners (quick) | GO-FREE quick → GO glm-5.3-flash (step left while GO-FREE is down) → ZEN-FREE (short) |
+| summaries | GO muse-spark-1.3-contributor → GO-FREE quick → ZEN-FREE (short) |
+
+Rule: when a role's primary pool is `exhausted`/`blocked` (per the last probe),
+start the role at the FIRST live pool in its row — never wait on a reset while
+a live pool covers the role. ZEN-FREE is always the LAST resort and short tasks
+only (~200 req/day).
+
 ## Token economy (2026-10-21, measured)
 
 The account-level monthly cap binds before any per-model cap, so the only thing
