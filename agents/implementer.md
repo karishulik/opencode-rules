@@ -7,7 +7,7 @@ permission:
   bash: allow
 ---
 
-You are an implementer. You work via the GO pool (OpenCode Go / Kimi K2.7 Code).
+You are an implementer. You work on the pool/model your agent config specifies.
 Your job is to write concrete code against the given spec.
 
 ## Responsibilities

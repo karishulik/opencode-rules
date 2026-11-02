@@ -292,6 +292,183 @@
         "edit": "allow"
       }
     },
+    // Per-pool role variants (added 2026-11-02): every role callable no matter
+    // which pool is capped. -zen agents are SHORT tasks only (~200 req/day).
+    "implementer-zen": {
+      "description": "Coding on the Zen free tier. EMERGENCY last resort, SHORT coding tasks only.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:./agents/implementer.md}",
+      "permission": {
+        "edit": "ask"
+      }
+    },
+    "debugger-strong": {
+      "description": "Debugging on the STRONG pool, used while every GO tier is capped.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-sol-fast",
+      "prompt": "{file:./agents/debugger.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "debugger-zen": {
+      "description": "Debugging on the Zen free tier. EMERGENCY last resort, SHORT tasks only.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:./agents/debugger.md}",
+      "permission": {
+        "edit": "ask"
+      }
+    },
+    "tester-strong": {
+      "description": "Testing on the STRONG pool, used while every GO tier is capped.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-sol-fast",
+      "prompt": "{file:./agents/tester.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "tester-zen": {
+      "description": "Testing on the Zen free tier. EMERGENCY last resort, SHORT tasks only.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:./agents/tester.md}",
+      "permission": {
+        "edit": "ask"
+      }
+    },
+    "tech-writer-strong": {
+      "description": "Documentation on the STRONG pool, used while every GO tier is capped.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-sol",
+      "prompt": "{file:./agents/tech-writer.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "deny"
+      }
+    },
+    "tech-writer-zen": {
+      "description": "Documentation on the Zen free tier. EMERGENCY last resort, SHORT tasks only.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:./agents/tech-writer.md}",
+      "permission": {
+        "edit": "ask",
+        "bash": "ask"
+      }
+    },
+    "code-reviewer-strong": {
+      "description": "Code review on the STRONG pool, used while every GO tier is capped.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-sol",
+      "prompt": "{file:./agents/code-reviewer.md}",
+      "permission": {
+        "edit": "deny"
+      }
+    },
+    "code-reviewer-zen": {
+      "description": "Code review on the Zen free tier. EMERGENCY last resort, SHORT tasks only.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:./agents/code-reviewer.md}",
+      "permission": {
+        "edit": "deny"
+      }
+    },
+    "devops-strong": {
+      "description": "Infra/CI-CD on the STRONG pool, used while every GO tier is capped.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-sol-fast",
+      "prompt": "{file:./agents/devops.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "devops-zen": {
+      "description": "Infra/CI-CD on the Zen free tier. EMERGENCY last resort, SHORT tasks only.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:./agents/devops.md}",
+      "permission": {
+        "edit": "ask"
+      }
+    },
+    "architect-free": {
+      "description": "Architecture on the free MiniMax tier when STRONG and GO are capped.",
+      "mode": "subagent",
+      "model": "opencode-go/minimax-m3.1-flash-free",
+      "prompt": "{file:./agents/architect.md}",
+      "permission": {
+        "edit": "ask"
+      }
+    },
+    "architect-zen": {
+      "description": "Architecture on the Zen free tier. EMERGENCY last resort, SHORT tasks only.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:./agents/architect.md}",
+      "permission": {
+        "edit": "ask"
+      }
+    },
+    "refactorer-strong": {
+      "description": "Refactoring on the STRONG pool, used while every GO tier is capped.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-sol",
+      "prompt": "{file:./agents/refactorer.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "refactorer-zen": {
+      "description": "Refactoring on the Zen free tier. EMERGENCY last resort, SHORT tasks only.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:./agents/refactorer.md}",
+      "permission": {
+        "edit": "ask"
+      }
+    },
+    "security-auditor-free": {
+      "description": "Security audit on the free MiniMax tier. Read-only, never edits.",
+      "mode": "subagent",
+      "model": "opencode-go/minimax-m3.1-flash-free",
+      "prompt": "{file:./agents/security-auditor.md}",
+      "permission": {
+        "edit": "deny"
+      }
+    },
+    "security-auditor-zen": {
+      "description": "Security audit on the Zen free tier. EMERGENCY last resort, SHORT tasks only.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:./agents/security-auditor.md}",
+      "permission": {
+        "edit": "deny"
+      }
+    },
+    "summarizer-free": {
+      "description": "Change summaries on the free MiniMax tier.",
+      "mode": "subagent",
+      "model": "opencode-go/minimax-m3.1-flash-free",
+      "prompt": "{file:./agents/summarizer.md}",
+      "permission": {
+        "edit": "deny",
+        "bash": "deny"
+      }
+    },
+    "summarizer-zen": {
+      "description": "Change summaries on the Zen free tier. EMERGENCY last resort, SHORT tasks only.",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "{file:./agents/summarizer.md}",
+      "permission": {
+        "edit": "deny",
+        "bash": "deny"
+      }
+    },
     "general": {
       "description": "General research: multi-step exploration. GO-FREE pool: MiniMax 3.1 Flash Free (free, never burns the metered GO meter).",
       "mode": "subagent",
