@@ -61,7 +61,9 @@
       "K:\\azs-terminal\\**": "allow",
       "k:\\azs-terminal\\**": "allow",
       "K:\\garvex\\azsonline\\**": "allow",
-      "k:\\garvex\\azsonline\\**": "allow"
+      "k:\\garvex\\azsonline\\**": "allow",
+      "K:\\garvex\\azsterminalshell\\**": "allow",
+      "k:\\garvex\\azsterminalshell\\**": "allow"
     }
   },
   "plugin": [
