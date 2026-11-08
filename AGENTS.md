@@ -20,6 +20,7 @@
    - In terminal/PowerShell operations touching Cyrillic paths or file contents, ensure proper UTF-8 handling (e.g. `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`).
    - Do NOT run destructive encoding conversions or regexes that mangle Russian characters or replace them with question marks/mojibake (`????`, `РџСЂРёРІРµС‚`).
 4. **Tool edits in mixed text:** When editing files containing Russian text via `Edit`, match the exact existing strings verbatim including spaces, letter cases, and punctuation. Do not replace Russian quotes, dashes, or words with approximations.
+5. **Запрет на пересохранение файлов с порчей символов (U+FFFD gate):** При записи/пересохранении любого файла репозитория запрещается использовать pipelines, которые читают файл с не-UTF-8-байтами и пишут обратно с заменой недействительных байтов на U+FFFD («�») — это уничтожает кириллицу необратимо (инцидент 08.11.2026: 155 строк в 6 файлах `K:\azs-terminal` превращены целиком в `�`; восстановление возможно только построчно через `git show HEAD:<путь>`). Правило: перед записью и перед коммитом запускай сканер mojibake (U+FFFD, `EF BF BD`, «РП»-паттерны cp1251→utf8) по всем файлам из `git status --porcelain`; если рабочее дерево содержит НОВУЮ порчу, которой нет в HEAD, — восстанови затронутые строки построчно из HEAD (никогда не перепечатывай кириллицу по памяти) и только потом коммить.
 
 ## Tooling & Encoding (Windows, strict)
 
