@@ -103,6 +103,17 @@ Before any tool call (read, write, execute) targeting paths outside the workspac
 4. **No over-engineering:** minimal sufficient code only — no speculative abstractions, extra layers, or unused flexibility; reuse existing helpers.
 5. **Enforcement point:** these rules are checked BEFORE COMMITS (a single style pass over the full diff before staging), NOT continuously while writing code during regular work steps. During implementation, focus on function; run the style check once as part of pre-commit preparation and fix violations found there.
 
+## Pre-commit Gate (обязательный порядок; по запросу пользователя 2026-11-08)
+
+Перед любым коммитом агенты обязаны выполнить и отчитаться по трём проходам по порядку:
+
+1. **Стиль-проход по диффу** (правила C# выше, Enforcement point).
+2. **Кириллица (U+FFFD gate):** mojibake-скан по всем файлам `git status --porcelain` (правило 5 раздела «Cyrillic and Encoding Integrity»); новая порча относительно HEAD = сначала восстановление построчно из HEAD.
+3. **Автотесты (добавлено по запросу пользователя 2026-11-08):**
+   - юниты: `dotnet test tests/GarvexReporter.Tests` (или аналог для репо). Обязательное условие: **запускать только при не запущенном приложении/сервере** — SQLite-БД одна на машину, живой процесс делает флак (08.11.2026: полный прогон при запущенном приложении дал 581 pass / 8 fail в EmbeddedReaderTests, изолированный повтор 8/8 pass). Отказ, который повторяется изолированно, — реальный баг, докладывать, не маскировать.
+   - UI-правки: релевантный Playwright-набор (пример: `npx playwright test tests/demo-fuel-cards.spec.js` при `GARVEX_DEMO_PROFILE=client-operator-5x5`, `GARVEX_USE_FUEL_CARDS=true`).
+   - В отчёте: счёт pass/fail и явная пометка о повторных флаках.
+
 ## Pool, Role, and Model Marker
 1. Start every response with a text marker: `[ПУЛ: <level> | РОЛЬ: <role> | МОДЕЛЬ: <provider/model>]` (or `[POOL: ... | ROLE: ... | MODEL: ...]`).
 2. Mark every response, including subagent handoffs and role switches.
