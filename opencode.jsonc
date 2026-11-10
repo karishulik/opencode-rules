@@ -185,9 +185,9 @@
       }
     },
     "tech-writer": {
-      "description": "Documentation, README, API docs. GO pool: OpenCode Go / MiMo-V2.5 ($60/mo meter).",
+      "description": "Documentation, README, API docs. GO pool: OpenCode Go / MiMo-V2.6-Flash ($60/mo meter).",
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.5",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:./agents/tech-writer.md}",
       "permission": {
         "edit": "allow",
