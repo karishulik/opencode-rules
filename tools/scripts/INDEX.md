@@ -28,3 +28,4 @@ powershell -NoProfile -File C:\Users\kchip\.config\opencode\tools\py.ps1 <пут
 | `mojibake-gate.py` | Пре-коммитный скан рабочей копии git-репозитория на порчу кириллицы/UTF-8: U+FFFD, байты `EF BF BD`, невалидные UTF-8-байты, cp1251→utf8-паттерны. Фатальна только НОВАЯ порча относительно HEAD. | `py.ps1 ...\mojibake-gate.py C:\путь\к\репо` |
 | `jsonc-check.py` | Валидация JSONC с учётом комментариев (стейт-машина, не ломается на `https://` внутри строк). Опционально выводит значение по dot-пути. | `py.ps1 ...\jsonc-check.py C:\путь\config.jsonc [dot.path]` |
 | `db-peek.py` | Read-only инспекция SQLite: список таблиц со счётчиками строк, схема и первые строки таблицы, выполнение произвольного SQL. БД открывается в режиме ro. | `py.ps1 ...\db-peek.py C:\путь\base.db [таблица или SQL]` |
+| `ps-parse-check.ps1` | Синтаксическая проверка .ps1 через PSParser tokenize (без исполнения файла). | `powershell -NoProfile -File ...\ps-parse-check.ps1 C:\путь\script.ps1` |
