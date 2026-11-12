@@ -32,12 +32,12 @@ if len(args) > 1 and args[1].startswith("--branch="):
 GITDIR = os.path.join(repo, ".git")
 
 
-def git(args, check=True):
+def git(args, check=True, raw=False):
     r = subprocess.run(["git"] + args, cwd=repo, capture_output=True)
     if check and r.returncode != 0:
         raise RuntimeError("git " + " ".join(args) + " -> " +
                            r.stderr.decode("utf-8", "replace")[:300])
-    return r.stdout.decode("utf-8", "replace")
+    return r.stdout if raw else r.stdout.decode("utf-8", "replace")
 
 
 # 1. Recreate HEAD / config if missing.
@@ -79,9 +79,14 @@ except RuntimeError:
 print("candidates:", len(candidates))
 
 # 3. Worktree file inventory (relative path -> size).
+SKIP_DIRS = {".git", "node_modules", "obj", "bin", ".vs", "packages",
+             "TestResults", "test-results", "test-artifacts", "build",
+             "tmp", ".idea", ".obsidian"}
 worktree = {}
-for root, _dirs, files in os.walk(repo):
-    if ".git" in root.split(os.sep):
+for root, dirs, files in os.walk(repo):
+    parts = root.split(os.sep)
+    dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+    if ".git" in parts:
         continue
     for name in files:
         p = os.path.join(root, name)
@@ -95,22 +100,29 @@ for root, _dirs, files in os.walk(repo):
 best_sha, best_score, best_date = None, -1.0, -1
 for sha, source in candidates.items():
     try:
-        tree = git(["ls-tree", "-r", "-z", sha])
+        tree = git(["ls-tree", "-r", "-z", "-l", sha], raw=True)
     except RuntimeError:
         continue
-    entries = [e for e in tree.split(b"\x00") if e and e.split(b"\t", 1)[0].split()[1] == b"blob"]
+    entries = []
+    for e in tree.split(b"\x00"):
+        if not e or b"\t" not in e:
+            continue
+        meta, path_b = e.split(b"\t", 1)
+        fields = meta.split()
+        if len(fields) < 4 or fields[1] != b"blob":
+            continue
+        size = int(fields[3]) if fields[3].isdigit() else -1
+        entries.append((path_b.decode("utf-8", "surrogateescape"), size))
     if not entries:
         continue
     match = 0.0
-    for entry in entries:
-        meta, path_b = entry.split(b"\t", 1)
-        size = int(meta.split()[2])
-        wt_size = worktree.get(path_b.decode("utf-8", "replace"))
+    for path, size in entries:
+        wt_size = worktree.get(path)
         if wt_size is None:
             continue
         # exact size match = 1 (authoritative for binaries); text files with a
         # CRLF/LF difference count as 0.5 (presence proxy, keeps scoring cheap)
-        match += 1.0 if wt_size == size else 0.5
+        match += 1.0 if (size >= 0 and wt_size == size) else 0.5
     score = match / len(entries)
     date = committer_date(sha)
     print(f"  {sha[:10]} score={score:.3f} date={datetime.fromtimestamp(date, tz=timezone.utc).isoformat()} src={source}")
