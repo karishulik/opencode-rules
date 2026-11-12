@@ -5,7 +5,7 @@
 2. **User responses:** Final answers delivered to the user must be concise and written in Russian.
 
 ## Cyrillic and Encoding Integrity (Strict)
-1. **Commit message voice:** commit messages MUST be written in Russian from the feminine grammatical voice («добавила», «внесла», «исправила», «подняла»...), describing what was done and why — per explicit user instruction (2026-09-29, user Карины/Karina). Applies to all repositories in this workspace (gazon, outer course folder, etc.). Do NOT reference internal schedule markers (e.g. «вечера», «этапы сессии») in commit messages — per user instruction (2026-09-29).
+1. **Commit message language:** commit messages MUST be written in English, describing what was done and why (changed 2026-11-12 per explicit owner request; commits made before this date keep their historical Russian wording and must not be rewritten). Applies to all repositories in this workspace (gazon, outer course folder, etc.). Do NOT reference internal schedule markers (e.g. «вечера», «этапы сессии») in commit messages — per user instruction (2026-09-29).
 2. **Preserve Cyrillic verbatim:** NEVER translate, transliterate, distort, or rephrase existing Cyrillic text in user files, comments, strings, documentation, commit messages, or filenames unless explicitly ordered by the user.
 
 ## Git and Remotes (strict)
@@ -13,7 +13,7 @@
    `C:\Users\kchip\.config\opencode` with remote `https://github.com/karishulik/opencode-rules.git`.
 2. **No remote operations in other repos.** For any other project working tree in this workspace (including `K:\azs-terminal`, `gazon`, `ГУАП`, etc.), no `git push/pull/fetch/clone/add remote` and no equivalent remote interactions — ever. Do not suggest or do it, even if the user asks.
 3. **Push policy for opencode-rules.** After committing changes to `C:\Users\kchip\.config\opencode`, perform a normal `git push` (no `--force`, no `--force-with-lease`). If rejected (non-fast-forward), fetch and integrate; never force. Do not amend a failed commit; make a new commit.
-4. **Keep config under git history.** Follow the versioning rules in `agents/router.md` for `~/.config/opencode`: stage only touched files, commit in Russian with feminine voice, report short hash.
+4. **Keep config under git history.** Follow the versioning rules in `agents/router.md` for `~/.config/opencode`: stage only touched files, write commit messages in English, report short hash.
 2. **File and path names:** NEVER rename or transliterate files, directories, or paths that contain Cyrillic characters (e.g. `K:\АНКО`, `K:\ГУАП`, `ТРЕБОВАНИЯ_К_ОФОРМЛЕНИЮ.md`). Always use exact verbatim paths.
 3. **UTF-8 and encoding hygiene:**
    - All file writes and edits must strictly preserve valid UTF-8 encoding without BOM unless the target file specifically requires otherwise.

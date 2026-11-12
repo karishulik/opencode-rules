@@ -303,7 +303,7 @@ a push:
 1. Make the change, verify it (JSON parse, agent/model consistency, a probe if
    a model was added).
 2. `git -C C:\Users\kchip\.config\opencode add <only the files you touched>`
-   then `git commit` — message in Russian, feminine voice, naming what changed
+   then `git commit` — message in English, naming what changed
    and why (per `AGENTS.md`; internal schedule markers are not mentioned).
 3. Never `git add -A`: stage files explicitly, so an unrelated edit or a stray
    file cannot slip into the commit. `node_modules/`, `auth.json`, keys, logs
