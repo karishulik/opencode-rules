@@ -93,12 +93,21 @@ def list_files(abs_path):
     return files
 
 
+def is_binary(data):
+    """Binary artifacts (fonts, dll, pak, images) are not text: the mojibake
+    gate does not apply to them. UTF-8 text never contains NUL bytes, so a NUL
+    in the first 8 KiB is a reliable binary marker."""
+    return b"\x00" in data[:8192]
+
+
 issues = []
 for tracked, path in porcelain_paths():
     abs_path = os.path.join(REPO, path.replace("/", os.sep))
     try:
         for fpath in list_files(abs_path):
             data = open(fpath, "rb").read()
+            if is_binary(data):
+                continue
             rel = os.path.relpath(fpath, REPO).replace("\\", "/")
             wt = scan_bytes(data)
             hd = scan_bytes(head_bytes(rel)) if tracked else None
