@@ -1,4 +1,6 @@
 import type { Plugin } from "@opencode-ai/plugin"
+import * as fs from "fs"
+import * as path from "path"
 
 // remove-guard — hard safety net for destructive deletions.
 // Installed 2026-09-29 after a recursive-deletion incident on drive K:.
@@ -13,8 +15,12 @@ import type { Plugin } from "@opencode-ai/plugin"
 // - Relative deletion target while the call's working directory sits on K: →
 //   also blocked. Such a target necessarily resolves onto K:, so the absence of
 //   a literal "K:" in the command is not evidence that K: is untouched.
-// - Recursive deletion anywhere outside a tmp/Temp path → blocked (ask-level
-//   protection exists, but an accidental "ask" approval must not be enough).
+// - Recursive deletion is forbidden EVERYWHERE (owner directive 2026-11-14),
+//   including tmp/Temp paths, other drives and relative targets. Agents move
+//   items to tmp/quarantine/ instead; permanent deletion is done manually.
+// - Scripts referenced by interpreter commands are content-scanned (including
+//   nested scripts, depth ≤ 2): deletion constructs inside a script file →
+//   blocked, so wrappers cannot smuggle recursive deletion past the scan.
 // - Drive-root targets (X:\* / X:\") in any deletion command → blocked.
 // - format / diskpart / clear-disk → always blocked (belt and braces; the
 //   permission layer already denies them).
@@ -39,6 +45,9 @@ const DELETE_VERB = new RegExp(
     String.raw`\bunlink\b`,
     String.raw`\bshred\b`,
     String.raw`git\s+clean`,
+    String.raw`shutil\.rmtree`,
+    String.raw`\brmtree\b`,
+    String.raw`\brimraf\b`,
   ].join("|"),
   "i",
 )
@@ -97,8 +106,7 @@ const K_DRIVE_ANY = /[Kk]:[\\/]/i
 // Absolute filesystem path anywhere in the command (drive-letter or UNC)
 const ABS_PATH = /(?:[a-z]:|\\\\)[\\/]([^\s"']|"[^"]*")+/i
 
-// tmp/Temp-ish location: recursion is tolerated there
-const TMP_ZONE = /[\\/](tmp|temp)([\\/]|$)|(^|[\s"'(=])(tmp|temp)([\\/]|$)/i
+// tmp/Temp no longer exempts anything: recursive deletion is banned globally.
 
 /** True when `p` is a drive-rooted path on drive K. */
 function isKPath(p: string): boolean {
@@ -137,17 +145,58 @@ function judgeGit(command: string, workdir?: string): Verdict {
 /**
  * A script file on K: hides its body from every guard rail here. Block it and
  * point at the scratch directory on C:, where the same script is allowed.
+ * A script on any OTHER location is allowed to run, but its content — and the
+ * content of scripts it references (depth ≤ 2) — is scanned for file/recursive
+ * deletion constructs (owner directive 2026-11-14: agents must not delete,
+ * the user deletes manually).
  */
+const SCRIPT_DELETION_CONTENT =
+  /shutil\.rmtree|os\.rmtree|\brmtree\b|rimraf|\bdeltree\b|git\s+clean|remove-item|\bos\.unlink\b|\bos\.remove\b|\.unlink\s*\(|fs\.unlink|fs\.rm\b|\brm\s+-[a-z]*[ra]|del\s+\/[sqf]/i
+
+function scanScriptFile(abs: string, depth: number, seen: Set<string>): string | null {
+  const key = abs.toLowerCase()
+  if (seen.has(key) || depth > 2) return null
+  seen.add(key)
+  let content: string
+  try {
+    if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) return null
+    content = fs.readFileSync(abs, "utf-8")
+  } catch {
+    return null
+  }
+  if (SCRIPT_DELETION_CONTENT.test(content)) {
+    return `script "${abs}" contains file/recursive deletion constructs (Remove-Item/rmtree/unlink/…)`
+  }
+  for (const hit of content.matchAll(SCRIPT_FILE_ANYWHERE)) {
+    const inner = hit[0]
+    const innerAbs = path.isAbsolute(inner) ? inner : path.join(path.dirname(abs), inner)
+    const nested = scanScriptFile(innerAbs, depth + 1, seen)
+    if (nested) return nested
+  }
+  return null
+}
+
 function judgeScript(command: string, workdir?: string): Verdict {
   if (!INTERPRETER.test(command)) return { kind: "ok" }
   SCRIPT_FILE_ANYWHERE.lastIndex = 0
   for (const hit of command.matchAll(SCRIPT_FILE_ANYWHERE)) {
     const target = hit[0]
     const onK = isKPath(target) || (isRelativePath(target) && (!workdir || isKPath(workdir)))
-    if (!onK) continue
-    return {
-      kind: "block",
-      reason: `remove-guard: "${target}" runs on drive K: through an interpreter, so its real commands cannot be inspected before execution. Put generated helper scripts in C:\\Users\\kchip\\AppData\\Local\\Temp\\opencode, pass the commands inline instead, or ask the user to run the script.`,
+    if (onK) {
+      return {
+        kind: "block",
+        reason: `remove-guard: "${target}" runs on drive K: through an interpreter, so its real commands cannot be inspected before execution. Put generated helper scripts in C:\\Users\\kchip\\AppData\\Local\\Temp\\opencode, pass the commands inline instead, or ask the user to run the script.`,
+      }
+    }
+    // Content scan for scripts outside K:: deletion constructs inside a script
+    // would bypass every command-level rule above.
+    const abs = path.isAbsolute(target) ? target : workdir ? path.join(workdir, target) : target
+    const nested = scanScriptFile(abs, 0, new Set())
+    if (nested) {
+      return {
+        kind: "block",
+        reason: `remove-guard: ${nested}. Agents do not delete files — deletion is performed manually by the user.`,
+      }
     }
   }
   return { kind: "ok" }
@@ -174,6 +223,18 @@ export function judge(command: string, workdir?: string): Verdict {
 
   const isRec = RECURSIVE_FLAG.test(command)
 
+  // Recursive deletion is forbidden EVERYWHERE (owner directive 2026-11-14) —
+  // including tmp/Temp, other drives and relative targets. Agents move items
+  // to tmp/quarantine/ with a manifest entry instead; permanent deletion is
+  // performed manually by the user.
+  if (isRec) {
+    return {
+      kind: "block",
+      reason:
+        "remove-guard: recursive deletion is forbidden everywhere, regardless of the target path (including tmp/Temp). Move the items to tmp/quarantine/ (with a manifest entry) or ask the user to delete them.",
+    }
+  }
+
   if (K_DRIVE_ANY.test(command) && DELETE_VERB.test(command)) {
     return {
       kind: "block",
@@ -187,7 +248,7 @@ export function judge(command: string, workdir?: string): Verdict {
   // `Remove-Item` of four project files passed this plugin untouched and only
   // reached the "ask" permission pattern.
   const hasAbsPath = ABS_PATH.test(command)
-  if (!hasAbsPath && workdir && isKPath(workdir) && !TMP_ZONE.test(command)) {
+  if (!hasAbsPath && workdir && isKPath(workdir)) {
     return {
       kind: "block",
       reason: `remove-guard: deletion with a relative target resolves inside the working directory "${workdir}" on drive K:, where permanent deletion is done manually by the user. Move the files to tmp/quarantine/ and append a line to tmp/quarantine/manifest.jsonl, or ask the user to delete them.`,
@@ -206,13 +267,6 @@ export function judge(command: string, workdir?: string): Verdict {
     // Relative rm/git-clean with an unknown (non-K:) base dir is left to the
     // permission layer ("rm *" = ask); the plugin blocks absolute-path dangers.
     if (!hasAbsPath) return { kind: "ok" }
-    if (isRec && !TMP_ZONE.test(command)) {
-      return {
-        kind: "block",
-        reason:
-          'remove-guard: recursive deletion with an absolute path outside tmp/Temp is blocked. Move the items to tmp/quarantine/ (with a manifest entry) or ask the user explicitly; do not retry disguised variants.',
-      }
-    }
   }
 
   return { kind: "ok" }
