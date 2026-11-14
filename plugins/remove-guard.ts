@@ -224,7 +224,11 @@ export const RemoveGuard: Plugin = async (input) => {
   const sessionDir = [input.directory, input.worktree].find((v): v is string => typeof v === "string" && v.length > 0)
   return {
     "tool.execute.before": async (hookInput, output) => {
-      if (hookInput.tool !== "bash") return
+      // The shell tool is reported as "shell" in this OpenCode build (router
+      // and subagent sessions alike); older builds/agents may still report
+      // "bash". Guard both — otherwise the guard silently never runs.
+      const toolName = String(hookInput.tool ?? "")
+      if (!/^(bash|shell|powershell|cmd|terminal)$/i.test(toolName)) return
       const args = (output.args ?? {}) as { command?: unknown; workdir?: unknown; cwd?: unknown }
       const command = String(args.command ?? "")
       if (!command) return
