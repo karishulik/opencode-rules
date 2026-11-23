@@ -23,7 +23,8 @@ Probe results:
   exhausted   limit / quota marker      -> status "exhausted"  (rotate now)
   auth        token/authorization error -> status "blocked"    (needs the user)
   config      "Model not found"         -> status "blocked"    (fix the config)
-  error       anything else             -> status left unchanged (inconclusive)
+  error       anything else             -> status AND checked_at left unchanged,
+              detail saved in probe_detail (inconclusive: re-probe next run)
 """
 
 import argparse
@@ -43,6 +44,9 @@ ANSI = re.compile(r"\x1b\[[0-9;]*m")
 LIMIT_MARKERS = (
     "usage limit", "usagelimit", "rate limit", "ratelimit", "quota",
     "free usage exceeded", "limit exceeded", "too many requests", "429",
+    # Provider-side billing exhaustion, e.g.
+    # "Error: Insufficient balance. Top up at https://opencode.ai/console/...?credits=1."
+    "insufficient balance", "top up", "insufficient credits",
 )
 AUTH_MARKERS = ("token refresh failed", "unauthorized", "forbidden", "401", "403")
 NOT_FOUND_MARKERS = ("model not found", "did you mean")
@@ -142,11 +146,15 @@ def main():
         result, detail = probe(model, args.timeout)
         new_status = STATUS_FOR.get(result)
         before = pool.get("status")
-        pool["checked_at"] = now.replace(microsecond=0).isoformat()
         pool["probe_result"] = result
-        if new_status and new_status != before:
-            pool["status"] = new_status
-            changed.append((name, before, new_status, detail))
+        pool["probe_detail"] = detail
+        if new_status:
+            # Only a conclusive result may refresh checked_at and change status.
+            # An "error" must not cache a stale status for the whole TTL window.
+            pool["checked_at"] = now.replace(microsecond=0).isoformat()
+            if new_status != before:
+                pool["status"] = new_status
+                changed.append((name, before, new_status, detail))
         rows.append((name, model, before, result, detail))
 
     print("%-10s %-42s %-10s %-10s %s" % ("POOL", "MODEL", "BEFORE", "PROBE", "DETAIL"))

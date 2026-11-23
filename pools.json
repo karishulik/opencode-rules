@@ -20,8 +20,9 @@
         "devops": "opencode-go/longcat-2.0",
         "summarizer": "opencode-go/muse-spark-1.3-contributor"
       },
-      "checked_at": "2026-11-12T16:53:46",
-      "probe_result": "error"
+      "checked_at": "2026-11-23T13:50:12",
+      "probe_result": "exhausted",
+      "probe_detail": "Error: Insufficient balance. Top up at https://opencode.ai/console/org_01M3SA03QQEX2CVXB17K64GD58/billing?credits=1."
     },
     "go-free": {
       "provider": "opencode-go",
@@ -35,8 +36,9 @@
         "explore": "opencode-go/minimax-m3.1-flash-free",
         "small_model": "opencode-go/minimax-m3.1-flash-free"
       },
-      "checked_at": "2026-11-12T16:53:46",
-      "probe_result": "error"
+      "checked_at": "2026-11-23T11:55:59",
+      "probe_result": "error",
+      "probe_detail": "Error: {"
     },
     "strong": {
       "provider": "openai",
@@ -49,8 +51,9 @@
         "security-auditor": "openai/gpt-5.6-sol",
         "strong-implementer": "openai/gpt-5.6-sol-fast"
       },
-      "checked_at": "2026-11-12T16:53:46",
-      "probe_result": "auth"
+      "checked_at": "2026-11-23T11:36:52",
+      "probe_result": "error",
+      "probe_detail": "probe timed out after 60s"
     },
     "zen-free": {
       "provider": "opencode",
@@ -60,16 +63,18 @@
       "agent_defaults": {
         "zen-backup": "opencode/big-pickle"
       },
-      "checked_at": "2026-11-12T16:53:46",
-      "probe_result": "alive"
+      "checked_at": "2026-11-23T13:50:12",
+      "probe_result": "alive",
+      "probe_detail": ""
     },
     "free": {
       "provider": "groq",
       "model": "groq/openai/gpt-oss-120b",
       "status": "blocked",
       "note": "BLOCKED — probe 2026-10-17 returned 'Forbidden'. UNUSABLE via opencode since 2026-09-26. The free Groq tier allows 8000 tokens/min, while opencode's system prompt (tools + AGENTS.md + agent instructions) is already ~10K tokens, so every request exceeds the limit and opencode retries ~30 times. Removed from all agents; the go-free pool (space-bunny) replaced it. Re-check only if a subagent with a very short prompt (e.g. summarizer) is ever needed again.",
-      "checked_at": "2026-11-12T16:53:46",
-      "probe_result": "auth"
+      "checked_at": "2026-11-23T13:50:12",
+      "probe_result": "auth",
+      "probe_detail": "Error: Forbidden: {\"error\":{\"message\":\"Forbidden\"}}"
     }
   },
   "price_sheet": {
