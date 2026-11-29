@@ -12,8 +12,8 @@ keep work moving without ever waiting on a user decision.
 
 | Pool | Models | When |
 |------|--------|------|
-| GO-FREE | `opencode-go/minimax-m3.1-flash-free` | trivial, high-frequency: lookups, one-line fixes, formatting. Never blocked, never burns a meter. |
-| GO | glm-5.3-flash, glm-5.2, glm-5.3, kimi-k2.7-code, qwen3.7-plus, minimax-m3, qwen3.8-flash, mimo-v2.5, hy3, longcat-2.0, muse-spark-1.3-contributor | the workhorse. The ACCOUNT-level monthly cap binds first, so keep the total low: cheap models by default, premium models (kimi-k2.7-code, glm-5.3) only as rotation slot 2. Dropped by provider ('Model not found'): glm-5.1, kimi-k2.6, qwen3.6-plus — never route to them. |
+| GO-FREE | `opencode-go/hy4-flash-free` | trivial, high-frequency: lookups, one-line fixes, formatting. Never blocked, never burns a meter. |
+| GO | glm-5.3-flash, glm-5.3, kimi-k2.7-code, qwen3.7-plus, minimax-m3, qwen3.8-flash, mimo-v2.6-flash, hy3, longcat-2.5, muse-spark-1.3-contributor | the workhorse. The ACCOUNT-level monthly cap binds first, so keep the total low: cheap models by default, premium models (kimi-k2.7-code, glm-5.3) only as rotation slot 2. Dropped by provider ('Model not found'): glm-5.1, glm-5.2, kimi-k2.6, qwen3.6-plus, mimo-v2.5, longcat-2.0, minimax-m3.1-flash-free — never route to them. |
 | STRONG | `openai/gpt-5.6-sol`, `openai/gpt-5.6-sol-fast` (ChatGPT Plus) | architecture, security, complex refactoring, big edits, and the third coding slot. Independent quota, ~5h rolling reset — so it is the safety net when GO is capped. |
 | ZEN-FREE | `opencode/big-pickle` (~200 req/day) | emergency, SHORT tasks only, when both metered pools are capped. |
 
@@ -51,10 +51,10 @@ agent chains within a pool sit in `pools.json` → `rotation`; rotation rules
 | debugging | GO hy3 → GO slot2 glm-5.3 → STRONG debugger-strong → ZEN debugger-zen (short) |
 | testing | GO minimax-m3 → GO slot2 qwen3.8-flash → STRONG tester-strong → ZEN tester-zen (short) |
 | code review | GO hy3 → GO-FREE code-reviewer-free → STRONG code-reviewer-strong → ZEN code-reviewer-zen (short) |
-| documentation | GO mimo-v2.5 → GO-FREE tech-writer-free → STRONG tech-writer-strong → ZEN tech-writer-zen (short) |
-| devops / infra | GO longcat-2.0 → GO-FREE devops-free → STRONG devops-strong → ZEN devops-zen (short) |
+| documentation | GO mimo-v2.6-flash → GO-FREE tech-writer-free → STRONG tech-writer-strong → ZEN tech-writer-zen (short) |
+| devops / infra | GO longcat-2.5 → GO-FREE devops-free → STRONG devops-strong → ZEN devops-zen (short) |
 | architecture / refactor / security audit | STRONG gpt-5.6-sol → GO glm-5.3 → GO-FREE architect-free / security-auditor-free → ZEN architect-zen / refactorer-zen / security-auditor-zen (short) |
-| research (general / explore) | GO-FREE minimax-m3.1-flash-free → GO glm-5.3-flash (while GO-FREE probe is erroring) → ZEN architect-free stand-in or zen-backup (short) |
+| research (general / explore) | GO-FREE hy4-flash-free → GO glm-5.3-flash (while GO-FREE probe is erroring) → ZEN architect-free stand-in or zen-backup (short) |
 | trivia / one-liners (quick) | GO-FREE quick → GO glm-5.3-flash (step left while GO-FREE is down) → ZEN zen-backup (short) |
 | summaries | GO muse-spark-1.3-contributor → GO-FREE summarizer-free → ZEN summarizer-zen (short) |
 
@@ -73,9 +73,9 @@ kimi-k2.7-code and 26% the router. Blended $/1M tokens (measured, see
 
 | model | $/M | role |
 |---|---|---|
-| minimax-m3.1-flash-free | 0.00 | free tier: lookups, digests, titles, compaction |
+| hy4-flash-free | 0.00 | free tier: lookups, digests, titles, compaction |
 | muse-spark-1.3-contributor | 0.02 | summaries |
-| mimo-v2.5 | 0.03 | docs |
+| mimo-v2.6-flash | 0.14 | docs (vendor input price, not yet measured) |
 | glm-5.3-flash | 0.04 | router |
 | minimax-m3 | 0.07 | tests |
 | qwen3.7-plus | 0.08 | implementer — default coding |
@@ -117,7 +117,7 @@ usage limit, Zen "Free usage exceeded"):
 3. Tell the user ONE short line: what hit the limit, which agent took over, and
    the reset time if opencode printed one. No request for a decision, no
    "should I switch?" question.
-4. Keep the free pools in the chain. `quick` (minimax-m3.1-flash-free) and
+4. Keep the free pools in the chain. `quick` (hy4-flash-free) and
    `zen-backup` (big-pickle) are ordinary chain steps, not emergency extras.
    `quick` handles trivial lookups, one-line fixes, formatting, single-file
    reads — use it even while every metered pool is capped. Never burn a

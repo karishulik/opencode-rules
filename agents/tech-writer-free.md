@@ -1,7 +1,7 @@
 ---
 description: Documentation, README, API docs, free tier
 mode: all
-model: opencode-go/minimax-m3.1-flash-free
+model: opencode-go/hy4-flash-free
 permission:
   edit: allow
 ---

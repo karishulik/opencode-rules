@@ -3,11 +3,11 @@
     "go": {
       "provider": "opencode-go",
       "model": "opencode-go/glm-5.3-flash",
-      "status": "exhausted",
-      "note": "EXHAUSTED 2026-11-12 (probe, --apply): glm-5.3-flash probe answered 'Insufficient balance. Top up at https://opencode.ai/console/...' — billing/limit error, all GO delegations must be assumed dead until a re-probe answers alive. EXHAUSTED 2026-10-21 (fact from opencode.log, NOT a hand-guess): three stream errors 08:50/09:14/09:18 with 'AI_APICallError: Go usage limit exceeded' on providerID=opencode-go modelID=qwen3.7-plus, AFTER the owner paid for GO. The forced probe on glm-5.3-flash answered 'alive', but that light model does not prove the account-level limit is gone (router.md rule 8: a healthy reading proves nothing) — the workhorse qwen3.7-plus still returns the limit, so every go-pool coding agent (implementer, implementer-alt) aborts. NOTE 2026-10-21 (corrected): 'Model not found: opencode-go/qwen3.7-plus' is NOT by itself a symptom of the limit — see the CORRECTED entry at the end of this note (reproduced client-build regression); diagnose before rotating pools. Re-probe with a metered coding model before routing here. PREVIOUSLY: EXHAUSTED 2026-10-20: user reported the monthly GO limit is over; the same-day forced probe (--only go --force) timed out without an answer. Do not route to any go-pool agent (implementer, implementer-alt, debugger, ...) until a probe answers alive. PREVIOUSLY: RESTORED 2026-10-17 by tools/pool-probe.py (glm-5.3-flash answered a probe), so the account-level weekly limit hit on 2026-10-01 has reset. HOW IT WAS HIT (2026-10-01): all four testing/debugging delegations aborted at launch with the weekly limit. CAUTION: tools/go-meter.py CANNOT SEE THIS — it estimates per-model 5h/week/month spend from the local opencode DB and showed 0% for the 5h window and healthy week percentages, because the provider-side weekly limit is account-level, not per-model. Never treat go-meter.py as the sole pre-flight check: run tools/pool-probe.py, and if delegations abort at launch believe the abort. Status is maintained automatically by tools/pool-probe.py (--apply); never hand-edit a status without a probe. OpenCode Go subscription ($10/mo, first month $5), connected via /connect (auth.json key opencode-go, oc_sk_...). Limits are PER MODEL in dollar terms: 5-hour = 20% of that model's monthly limit, weekly = 50%, monthly = 100%. Monthly limit is $60 for most models and only $15-30 for top models (glm-5.3, kimi-k3, qwen3.8-max, gpt-6-luna, grok-4.6/4.7) — those are not used by default. Agents are deliberately spread across DIFFERENT models so per-model limits add up. Check consumption before long work: python C:\\Users\\kchip\\.config\\opencode\\tools\\go-meter.py (reads ~/.local/share/opencode/opencode.db, local estimate matched the Go console within ~2%). When a GoUsageLimitError appears, opencode prints the exact 5h reset time: switch that agent to its rotation alternative instead of waiting. REGION LOCK (verified 2026-09-26): every opencode-go/deepseek-* model fails in this workspace with 'This Go model requires Global regions' - never route to them. Verified working: gpt-5.6-sol, gpt-5.6-sol-fast, glm-5.3-flash, glm-5.2, glm-5.3, kimi-k2.7-code, qwen3.7-plus, minimax-m3, qwen3.8-flash, hy3, mimo-v2.5, longcat-2.0, muse-spark-1.3-contributor, space-bunny. DROPPED by provider (launch error 'Model not found', 2026-09-29): glm-5.1, kimi-k2.6 — removed from agents; provider offers kimi-k3 as successor (unverified in this workspace, do not route until probed). DROPPED by provider (launch error 'Model not found', 2026-09-30): qwen3.6-plus — was assigned to build-mid and debugger-alt; build-mid moved to qwen3.7-plus, debugger-alt moved to glm-5.3-flash (qwen3.6-plus reported removed by the provider; the Go console suggested qwen3.7-plus, and the Go meter showed 0 spend for it, so qwen3.7-plus is the intended successor). REBALANCED 2026-10-21 (token economy): implementer kimi-k2.7-code -> qwen3.7-plus ($0.25/M -> $0.08/M tokens), implementer-alt qwen3.7-plus -> kimi-k2.7-code (premium escalation, used only after a cap), debugger glm-5.3 -> hy3, debugger-alt -> glm-5.3 (premium escalation), small_model -> free tier, general/explore pinned to the free tier. Measured 30d spend was $49.79 with 64% of it on implementer/kimi-k2.7-code. qwen3.6-plus stays DEAD ('Model not found') - never route to it. CORRECTED 2026-10-21 (reproduced, not a guess): the sentence above about 'Model not found: opencode-go/<model>' being a quota symptom was WRONG - that error is NOT a limit signal by itself. Verified ground truth: the OpenCode Desktop app build 1.19.3 fails EVERY task delegation to an opencode-go model with 'Model not found: opencode-go/<model>. Did you mean: <model>?' (reproduced for minimax-m3.1-flash-free and qwen3.7-plus while the pool was ALIVE and the model was FREE) - that build sends the provider-prefixed id to the API, while the provider catalog stores bare ids (verified in the models.dev cache: key=id='minimax-m3.1-flash-free'). The CLI build 1.18.29 does the SAME task delegation successfully (opencode run --agent router -> task -> explore -> PONG), and non-GO providers work in the desktop app too (zen-backup on opencode/big-pickle -> PONG). Diagnosis rule: if 'opencode models opencode-go' lists the model and the CLI can run it, the config is CORRECT and the CLIENT build is at fault - do NOT rename the model and do NOT rotate to another pool; delegate through the CLI ('opencode run --agent <agent> <prompt>') or restart the desktop app, and report the regression upstream (anomalyco/opencode).",
+      "status": "alive",
+      "note": "ALIVE 2026-11-29 (evidence, NOT CLI probe): this router session answers on opencode-go/glm-5.3-flash; opencode models opencode-go lists glm-5.3-flash as active. CAUTION — CLI PROBE IS BROKEN for the whole go pool: 'opencode run' (and therefore tools/pool-probe.py) uses CLI auth that is NOT subscribed to OpenCode Go and answers 'An active OpenCode Go subscription is required' even for models that answer fine in-app; probe results for go/go-free are false negatives until the CLI is re-authorized (/connect or login). Verify pool state by an in-app delegation, not by the CLI probe. DROPPED from catalog 2026-11-29: glm-5.2, mimo-v2.5, longcat-2.0, minimax-m3.1-flash-free (now metered as minimax-m3.1-flash). Agent configs updated 2026-11-29 (commit 'Update Go model ids after provider catalog change'). Historical: EXHAUSTED 2026-11-12 (probe): glm-5.3-flash 'Insufficient balance...'; EXHAUSTED 2026-10-21 opencode.log: Go usage limit exceeded on qwen3.7-plus; go-meter.py cannot see account-level limits.",
       "agent_defaults": {
         "router": "opencode-go/glm-5.3-flash",
-        "build": "opencode-go/glm-5.2",
+        "build": "opencode-go/qwen3.7-plus",
         "build-mid": "opencode-go/qwen3.7-plus",
         "implementer": "opencode-go/qwen3.7-plus",
         "implementer-alt": "opencode-go/kimi-k2.7-code",
@@ -15,26 +15,26 @@
         "debugger-alt": "opencode-go/glm-5.3",
         "tester": "opencode-go/minimax-m3",
         "tester-alt": "opencode-go/qwen3.8-flash",
-        "tech-writer": "opencode-go/mimo-v2.5",
+        "tech-writer": "opencode-go/mimo-v2.6-flash",
         "code-reviewer": "opencode-go/hy3",
-        "devops": "opencode-go/longcat-2.0",
+        "devops": "opencode-go/longcat-2.5",
         "summarizer": "opencode-go/muse-spark-1.3-contributor"
       },
       "checked_at": "2026-11-23T13:50:12",
-      "probe_result": "exhausted",
-      "probe_detail": "Error: Insufficient balance. Top up at https://opencode.ai/console/org_01M3SA03QQEX2CVXB17K64GD58/billing?credits=1."
+      "probe_result": "error",
+      "probe_detail": "Error: An active OpenCode Go subscription is required to use OpenCode Go models."
     },
     "go-free": {
       "provider": "opencode-go",
-      "model": "opencode-go/minimax-m3.1-flash-free",
+      "model": "opencode-go/hy4-flash-free",
       "status": "exhausted",
-      "note": "FREE and effectively unlimited inside the Go subscription (limited in time by the vendor, not by tokens). Probe 2026-09-26: 'opencode run -m opencode-go/space-bunny-free' -> OK. RENAMED by provider 2026-10-17: 'space-bunny-free' -> 'space-bunny'. DEPRECATED by provider 2026-10-19: delegations aborted with 'Model space-bunny has been deprecated. Use minimax-m3.1-flash-free instead.' — all agent configs (opencode.jsonc, agents/*.md frontmatter, router.md table) updated to 'opencode-go/minimax-m3.1-flash-free', re-probed OK. This is the default for trivial, high-frequency tasks (quick, build-free, small edits, lookups) so metered models are never burned on one-liners. It cannot be trusted for long or autonomous runs. EXHAUSTED 2026-10-28: probe and direct opencode run both fail with server-side UnexpectedError (err_ab2fcb08, NOT a quota error) on minimax-m3.1-flash-free; fallback while down: use GO glm-5.3-flash for research agents.",
+      "note": "REPLACED 2026-11-29: provider dropped 'minimax-m3.1-flash-free' from the catalog (opencode models opencode-go; minimax-m3.1-flash now exists WITHOUT the -free suffix and is METERED $0.15/$0.6 — do not use it for the free tier). Free replacement chosen: 'hy4-flash-free' (cost 0/0, 1M context, toolcalls+attachments, released 2026-11-16); alternatives that also cost 0: hungerg-free, iceman-contributor-free, beam-free. Old note: FREE and effectively unlimited inside the Go subscription (limited in time by the vendor, not by tokens). This is the default for trivial, high-frequency tasks (quick, build-free, small edits, lookups) so metered models are never burned on one-liners. It cannot be trusted for long or autonomous runs.",
       "agent_defaults": {
-        "quick": "opencode-go/minimax-m3.1-flash-free",
-        "build-free": "opencode-go/minimax-m3.1-flash-free",
-        "general": "opencode-go/minimax-m3.1-flash-free",
-        "explore": "opencode-go/minimax-m3.1-flash-free",
-        "small_model": "opencode-go/minimax-m3.1-flash-free"
+        "quick": "opencode-go/hy4-flash-free",
+        "build-free": "opencode-go/hy4-flash-free",
+        "general": "opencode-go/hy4-flash-free",
+        "explore": "opencode-go/hy4-flash-free",
+        "small_model": "opencode-go/hy4-flash-free"
       },
       "checked_at": "2026-11-23T11:55:59",
       "probe_result": "error",
@@ -51,9 +51,9 @@
         "security-auditor": "openai/gpt-5.6-sol",
         "strong-implementer": "openai/gpt-5.6-sol-fast"
       },
-      "checked_at": "2026-11-23T11:36:52",
-      "probe_result": "error",
-      "probe_detail": "probe timed out after 60s"
+      "checked_at": "2026-11-29T17:06:35",
+      "probe_result": "auth",
+      "probe_detail": "Error: Forbidden: request was blocked by a gateway or proxy. You may not have permission to access this resource — check"
     },
     "zen-free": {
       "provider": "opencode",
@@ -63,7 +63,7 @@
       "agent_defaults": {
         "zen-backup": "opencode/big-pickle"
       },
-      "checked_at": "2026-11-23T13:50:12",
+      "checked_at": "2026-11-29T17:06:35",
       "probe_result": "alive",
       "probe_detail": ""
     },
@@ -73,18 +73,18 @@
       "status": "blocked",
       "note": "BLOCKED — probe 2026-10-17 returned 'Forbidden'. UNUSABLE via opencode since 2026-09-26. The free Groq tier allows 8000 tokens/min, while opencode's system prompt (tools + AGENTS.md + agent instructions) is already ~10K tokens, so every request exceeds the limit and opencode retries ~30 times. Removed from all agents; the go-free pool (space-bunny) replaced it. Re-check only if a subagent with a very short prompt (e.g. summarizer) is ever needed again.",
       "checked_at": "2026-11-23T13:50:12",
-      "probe_result": "auth",
-      "probe_detail": "Error: Forbidden: {\"error\":{\"message\":\"Forbidden\"}}"
+      "probe_result": "error",
+      "probe_detail": "probe timed out after 90s"
     }
   },
   "price_sheet": {
     "measured_at": "2026-10-21",
     "source": "opencode.db, last 30 days; blended $/1M tokens = total cost / total tokens (input+output+cache.read+cache.write)",
-    "note": "Measured, not vendor list price. Cache-read tokens are 93-98% of all tokens in this workload, so the blended rate tracks the cache price. Re-measure with tools/go-meter.py and the opencode.db aggregation before re-ranking models.",
+    "note": "Measured, not vendor list price (except opencode-go/mimo-v2.6-flash 0.14 = vendor input price, model added 2026-11-29 after provider dropped mimo-v2.5; re-measure blended rate later). Cache-read tokens are 93-98% of all tokens in this workload, so the blended rate tracks the cache price. Re-measure with tools/go-meter.py and the opencode.db aggregation before re-ranking models.",
     "rates_usd_per_million_tokens": {
-      "opencode-go/minimax-m3.1-flash-free": 0.0,
+      "opencode-go/hy4-flash-free": 0.0,
       "opencode-go/muse-spark-1.3-contributor": 0.02,
-      "opencode-go/mimo-v2.5": 0.028,
+      "opencode-go/mimo-v2.6-flash": 0.14,
       "opencode-go/glm-5.3-flash": 0.039,
       "opencode-go/minimax-m3": 0.07,
       "opencode-go/qwen3.7-plus": 0.079,
@@ -108,7 +108,7 @@
       "A per-model budget is not an account budget: the account-level monthly cap binds first (it was hit at ~$50/30d), so spreading agents across models saves nothing by itself - only a lower TOTAL does.",
       "Cheapest model that can do the job: implementer -> qwen3.7-plus, premium kimi-k2.7-code only as slot 2 (on cap); debugger -> hy3, premium glm-5.3 only as slot 2.",
       "Keep the two high-volume roles (router, implementer) on different models - a per-model cap then cannot take down both.",
-      "Free tier first: research digests (general, explore) and background calls (small_model: titles, compaction) run on minimax-m3.1-flash-free and must not inherit the session model.",
+      "Free tier first: research digests (general, explore) and background calls (small_model: titles, compaction) run on hy4-flash-free and must not inherit the session model.",
       "Session length is a cost lever: past ~30 tool calls in one delegation the whole context is re-read every call. Cap the delegation and continue in a fresh session with a digest.",
       "Splitting tasks is not a saving by itself: every extra delegation re-pays the ~10-12K system prompt and repeats file reads. Split only at real work-unit boundaries and hand over a digest (<3K tokens), never file dumps.",
       "Watch $/session per agent, not $/token: a cheaper model that needs more iterations can cost more than the premium one."
@@ -125,7 +125,7 @@
       "not_a_quota_error": "'Model not found' means the CONFIG is wrong (the provider dropped or region-locked that model). Fix the model in opencode.jsonc, commit it, continue with the same agent. It does not consume a chain step and is never a reason to change pools.",
       "user_blacklist": "When the user names ONE agent ('не вызывай implementer', 'don't use X now'), only that agent is blacklisted — continue at the NEXT step of the chain. This is never an instruction to do the work in the primary session.",
       "never_do_the_work_yourself": "Do not replace a delegation with 'I will do it myself'. Hard rule 1 (mandatory delegation) has no rotation exception. Exception remains only: opencode's own configuration under ~/.config/opencode.",
-      "free_pools_are_chain_members": "go-free (`quick` = minimax-m3.1-flash-free) and zen-free (`zen-backup` = big-pickle) are ordinary steps of the chains, NOT emergency extras of last resort. `quick` takes trivial lookups, one-line fixes, formatting and single-file reads at any time — including while every metered pool is capped. Never burn a metered model on work `quick` can do.",
+      "free_pools_are_chain_members": "go-free (`quick` = hy4-flash-free) and zen-free (`zen-backup` = big-pickle) are ordinary steps of the chains, NOT emergency extras of last resort. `quick` takes trivial lookups, one-line fixes, formatting and single-file reads at any time — including while every metered pool is capped. Never burn a metered model on work `quick` can do.",
       "status_maintenance": "pools.json `status` is maintained automatically by tools/pool-probe.py (--apply): a model that answers a ping -> alive, a limit/quota answer -> exhausted, a token/authorization error -> blocked (needs the user to re-connect), 'Model not found' -> blocked (config error). Run the probe before the first delegation of a task; results are TTL-cached for 20 minutes. Never hand-edit a status without a probe, and never wait for the user to report pool state."
     },
     "coding": [

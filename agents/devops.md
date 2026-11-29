@@ -1,7 +1,7 @@
 ---
 description: Docker, CI/CD, deploy scripts, infrastructure
 mode: subagent
-model: opencode-go/longcat-2.0
+model: opencode-go/longcat-2.5
 permission:
   edit: allow
   bash: allow

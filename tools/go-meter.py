@@ -27,13 +27,13 @@ DB = next((p for p in DB_CANDIDATES if os.path.exists(p)), DB_CANDIDATES[0])
 LIMITS = {
     "glm-5.3-flash": 60, "glm-5.2": 60, "glm-5.1": 60, "kimi-k2.7-code": 60,
     "kimi-k2.6": 60, "qwen3.7-plus": 60, "qwen3.6-plus": 60, "minimax-m3": 60,
-    "minimax-m2.7": 60, "deepseek-v4-flash": 60, "hy3": 60, "mimo-v2.5": 60,
-    "longcat-2.0": 60, "muse-spark-1.2-contributor": 60,
+    "minimax-m2.7": 60, "deepseek-v4-flash": 60, "hy3": 60, "mimo-v2.6-flash": 60,
+    "longcat-2.5": 60, "muse-spark-1.2-contributor": 60,
     "muse-spark-1.3-contributor": 60, "deepseek-v4.1-flash": 60,
     "glm-5.3": 15, "kimi-k3": 15, "qwen3.8-max": 15, "qwen3.7-max": 30,
     "qwen3.8-flash": 30, "gpt-6-luna": 15, "gpt-5.6-luna": 15,
     "grok-4.6": 15, "grok-4.7": 15, "deepseek-v4-pro": 15, "hy4-preview": 30,
-    "mimo-v2.5-pro": 15, "mimo-v2.6-pro": 15, "mimo-v2.6-flash": 15,
+    "mimo-v2.6-pro": 15,
     "deepseek-v4-flash-vision-exp": 15,
 }
 CAP_5H, CAP_WEEK, CAP_MONTH = 0.2, 0.5, 1.0

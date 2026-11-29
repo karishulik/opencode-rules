@@ -80,7 +80,7 @@ The Go pool bills per model, but the ACCOUNT-level monthly cap binds first (it w
 3. **Read narrow.** `rg` first, then only the matching lines and the immediate type. Never read whole files or whole directories "to be safe".
 4. **Briefs carry facts, not dumps.** A delegation prompt holds file:line facts and the acceptance criteria — no pasted file contents. Handover digest < 3K tokens.
 5. **Splitting is not a saving by itself.** Every extra delegation re-pays the ~10–12K system prompt and repeats file reading. Split only at real work-unit boundaries (independent units), never sequential slices of one unit.
-6. **Free tier first.** Lookups, formatting, digests, titles and compaction run on `minimax-m3.1-flash-free`. The research agents `general` and `explore` are pinned there and must not inherit the session model — that is what burned the Zen daily budget.
+6. **Free tier first.** Lookups, formatting, digests, titles and compaction run on `hy4-flash-free`. The research agents `general` and `explore` are pinned there and must not inherit the session model — that is what burned the Zen daily budget.
 7. **Measure $/session, not $/token.** A cheaper model that needs more iterations costs more overall. After a model swap, compare $/session per agent (baseline: `implementer` $0.52/session over 61 sessions/30d); if it rises, revert that one line.
 
 ## TODO Requests and Unrequested Implementation
