@@ -58,6 +58,8 @@
       "k:\\**": "deny",
       "K:\\АНКО\\**": "ask",
       "K:\\ГУАП\\**": "ask",
+      "K:\\ГУАП\\Информатика\\**": "allow",
+      "k:\\ГУАП\\Информатика\\**": "allow",
       "K:\\azs-terminal\\**": "allow",
       "k:\\azs-terminal\\**": "allow",
       "K:\\garvex\\azsonline\\**": "allow",
