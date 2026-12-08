@@ -22,7 +22,7 @@
       },
       "checked_at": "2026-11-23T13:50:12",
       "probe_result": "error",
-      "probe_detail": "Error: An active OpenCode Go subscription is required to use OpenCode Go models."
+      "probe_detail": "Error: Unexpected error"
     },
     "go-free": {
       "provider": "opencode-go",
@@ -52,8 +52,8 @@
         "strong-implementer": "openai/gpt-5.6-sol-fast"
       },
       "checked_at": "2026-12-04T12:46:17",
-      "probe_result": "auth",
-      "probe_detail": "Error: Token refresh failed: 403"
+      "probe_result": "error",
+      "probe_detail": "Error: Unexpected error"
     },
     "zen-free": {
       "provider": "opencode",
