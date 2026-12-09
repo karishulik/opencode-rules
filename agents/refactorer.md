@@ -1,7 +1,7 @@
 ---
 description: Refactoring: extract abstractions, remove duplication
 mode: subagent
-model: openai/gpt-5.6-sol
+model: openai/gpt-5.6-luna
 permission:
   edit: allow
   bash: ask

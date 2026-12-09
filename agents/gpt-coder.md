@@ -1,7 +1,7 @@
 ---
 description: Experiment: OpenAI GPT as a hands-on primary coder that never delegates.
 mode: primary
-model: openai/gpt-5.6-sol
+model: openai/gpt-5.6-luna
 permission:
   edit: allow
   bash: allow

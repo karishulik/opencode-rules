@@ -1,7 +1,7 @@
 ---
 description: Security audit: vulnerabilities, injections, data leaks
 mode: subagent
-model: openai/gpt-5.6-sol
+model: openai/gpt-5.6-luna
 permission:
   edit: deny
   bash: ask

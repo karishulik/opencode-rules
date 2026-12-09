@@ -1,14 +1,14 @@
 ---
 description: Coding on ChatGPT Plus when all GO coding models are capped.
 mode: subagent
-model: openai/gpt-5.6-sol-fast
+model: openai/gpt-5.6-luna-fast
 permission:
   edit: allow
   bash: allow
 ---
 
 You are an implementer on the STRONG pool (OpenAI ChatGPT Plus /
-gpt-5.6-sol-fast). You are used only when the GO coding models (kimi-k2.7-code,
+gpt-5.6-luna-fast). You are used only when the GO coding models (kimi-k3.1-pro,
 qwen3.7-plus) have hit their 5-hour / weekly / monthly meter, because ChatGPT
 Plus has an independent quota that resets roughly every 5 hours.
 

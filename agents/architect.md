@@ -1,7 +1,7 @@
 ---
 description: Architecture design, patterns, design review
 mode: subagent
-model: openai/gpt-5.6-sol
+model: openai/gpt-5.6-luna
 permission:
   edit: ask
   bash: ask

@@ -97,36 +97,36 @@
       }
     },
     "architect": {
-      "description": "Architecture, design, patterns. STRONG pool: OpenAI ChatGPT Plus / gpt-5.6-sol (5h rolling reset).",
+      "description": "Architecture, design, patterns. STRONG pool: OpenAI ChatGPT Plus / gpt-5.6-luna (5h rolling reset).",
       "mode": "subagent",
-      "model": "openai/gpt-5.6-sol",
+      "model": "openai/gpt-5.6-luna",
       "prompt": "{file:./agents/architect.md}",
       "permission": {
         "edit": "ask"
       }
     },
     "refactorer": {
-      "description": "Structural refactoring. STRONG pool: OpenAI ChatGPT Plus / gpt-5.6-sol.",
+      "description": "Structural refactoring. STRONG pool: OpenAI ChatGPT Plus / gpt-5.6-luna.",
       "mode": "subagent",
-      "model": "openai/gpt-5.6-sol",
+      "model": "openai/gpt-5.6-luna",
       "prompt": "{file:./agents/refactorer.md}",
       "permission": {
         "edit": "allow"
       }
     },
     "security-auditor": {
-      "description": "Security audit. STRONG pool: OpenAI ChatGPT Plus / gpt-5.6-sol.",
+      "description": "Security audit. STRONG pool: OpenAI ChatGPT Plus / gpt-5.6-luna.",
       "mode": "subagent",
-      "model": "openai/gpt-5.6-sol",
+      "model": "openai/gpt-5.6-luna",
       "prompt": "{file:./agents/security-auditor.md}",
       "permission": {
         "edit": "deny"
       }
     },
     "strong-implementer": {
-      "description": "Coding when GO models are capped. STRONG pool: OpenAI ChatGPT Plus / gpt-5.6-sol-fast.",
+      "description": "Coding when GO models are capped. STRONG pool: OpenAI ChatGPT Plus / gpt-5.6-luna-fast.",
       "mode": "subagent",
-      "model": "openai/gpt-5.6-sol-fast",
+      "model": "openai/gpt-5.6-luna-fast",
       "prompt": "{file:./agents/strong-implementer.md}",
       "permission": {
         "edit": "allow"
@@ -310,7 +310,7 @@
     "debugger-strong": {
       "description": "Debugging on the STRONG pool, used while every GO tier is capped.",
       "mode": "subagent",
-      "model": "openai/gpt-5.6-sol-fast",
+      "model": "openai/gpt-5.6-luna-fast",
       "prompt": "{file:./agents/debugger.md}",
       "permission": {
         "edit": "allow"
@@ -328,7 +328,7 @@
     "tester-strong": {
       "description": "Testing on the STRONG pool, used while every GO tier is capped.",
       "mode": "subagent",
-      "model": "openai/gpt-5.6-sol-fast",
+      "model": "openai/gpt-5.6-luna-fast",
       "prompt": "{file:./agents/tester.md}",
       "permission": {
         "edit": "allow"
@@ -346,7 +346,7 @@
     "tech-writer-strong": {
       "description": "Documentation on the STRONG pool, used while every GO tier is capped.",
       "mode": "subagent",
-      "model": "openai/gpt-5.6-sol",
+      "model": "openai/gpt-5.6-luna",
       "prompt": "{file:./agents/tech-writer.md}",
       "permission": {
         "edit": "allow",
@@ -366,7 +366,7 @@
     "code-reviewer-strong": {
       "description": "Code review on the STRONG pool, used while every GO tier is capped.",
       "mode": "subagent",
-      "model": "openai/gpt-5.6-sol",
+      "model": "openai/gpt-5.6-luna",
       "prompt": "{file:./agents/code-reviewer.md}",
       "permission": {
         "edit": "deny"
@@ -384,7 +384,7 @@
     "devops-strong": {
       "description": "Infra/CI-CD on the STRONG pool, used while every GO tier is capped.",
       "mode": "subagent",
-      "model": "openai/gpt-5.6-sol-fast",
+      "model": "openai/gpt-5.6-luna-fast",
       "prompt": "{file:./agents/devops.md}",
       "permission": {
         "edit": "allow"
@@ -420,7 +420,7 @@
     "refactorer-strong": {
       "description": "Refactoring on the STRONG pool, used while every GO tier is capped.",
       "mode": "subagent",
-      "model": "openai/gpt-5.6-sol",
+      "model": "openai/gpt-5.6-luna",
       "prompt": "{file:./agents/refactorer.md}",
       "permission": {
         "edit": "allow"
