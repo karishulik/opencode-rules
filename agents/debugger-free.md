@@ -1,7 +1,7 @@
 ---
 description: Bug hunting and fixing, free tier
 mode: all
-model: opencode-go/hy4-flash-free
+model: opencode/hy4-flash-free
 permission:
   edit: allow
 ---

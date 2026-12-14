@@ -1,7 +1,7 @@
 ---
 description: Trivial one-line tasks, lookups, formatting. Free unlimited model, never blocks.
 mode: subagent
-model: opencode-go/hy4-flash-free
+model: opencode/hy4-flash-free
 permission:
   edit: allow
   bash: ask

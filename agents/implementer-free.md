@@ -1,7 +1,7 @@
 ---
 description: Concrete functions and classes from a spec, free tier
 mode: all
-model: opencode-go/hy4-flash-free
+model: opencode/hy4-flash-free
 permission:
   edit: allow
 ---

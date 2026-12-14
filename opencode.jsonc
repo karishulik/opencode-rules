@@ -1,7 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "opencode-go/glm-5.3-flash",
-  "small_model": "opencode-go/hy4-flash-free",
+  "small_model": "opencode/hy4-flash-free",
   "default_agent": "router",
   "disabled_providers": ["github-copilot"],
   "lsp": true,
@@ -85,12 +85,12 @@
     "build-free": {
       "description": "Free direct-use agent. GO-FREE pool: Hy4 Flash Free (free, unlimited, limited time).",
       "mode": "primary",
-      "model": "opencode-go/hy4-flash-free"
+      "model": "opencode/hy4-flash-free"
     },
     "quick": {
       "description": "Trivial tasks, lookups, one-line fixes. GO-FREE pool: Hy4 Flash Free. Never blocks.",
       "mode": "subagent",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "prompt": "{file:./agents/quick.md}",
       "permission": {
         "edit": "allow"
@@ -236,7 +236,7 @@
     "implementer-free": {
       "description": "Coding on the free MiniMax tier. Used while the GO and STRONG pools are exhausted.",
       "mode": "all",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "prompt": "{file:./agents/implementer-free.md}",
       "permission": {
         "edit": "allow"
@@ -245,7 +245,7 @@
     "debugger-free": {
       "description": "Debugging on the free MiniMax tier. Used while the GO and STRONG pools are exhausted.",
       "mode": "all",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "prompt": "{file:./agents/debugger-free.md}",
       "permission": {
         "edit": "allow"
@@ -254,7 +254,7 @@
     "tester-free": {
       "description": "Testing on the free MiniMax tier. Used while the GO and STRONG pools are exhausted.",
       "mode": "all",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "prompt": "{file:./agents/tester-free.md}",
       "permission": {
         "edit": "allow"
@@ -263,7 +263,7 @@
     "code-reviewer-free": {
       "description": "Code review on the free MiniMax tier. Never edits files.",
       "mode": "all",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "prompt": "{file:./agents/code-reviewer-free.md}",
       "permission": {
         "edit": "deny"
@@ -272,7 +272,7 @@
     "refactorer-free": {
       "description": "Structural refactoring on the free MiniMax tier.",
       "mode": "all",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "prompt": "{file:./agents/refactorer-free.md}",
       "permission": {
         "edit": "allow"
@@ -281,7 +281,7 @@
     "tech-writer-free": {
       "description": "Documentation on the free MiniMax tier.",
       "mode": "all",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "prompt": "{file:./agents/tech-writer-free.md}",
       "permission": {
         "edit": "allow"
@@ -290,7 +290,7 @@
     "devops-free": {
       "description": "Docker, CI/CD, deploy, infrastructure on the free MiniMax tier.",
       "mode": "all",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "prompt": "{file:./agents/devops-free.md}",
       "permission": {
         "edit": "allow"
@@ -402,7 +402,7 @@
     "architect-free": {
       "description": "Architecture on the free MiniMax tier when STRONG and GO are capped.",
       "mode": "subagent",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "prompt": "{file:./agents/architect.md}",
       "permission": {
         "edit": "ask"
@@ -438,7 +438,7 @@
     "security-auditor-free": {
       "description": "Security audit on the free MiniMax tier. Read-only, never edits.",
       "mode": "subagent",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "prompt": "{file:./agents/security-auditor.md}",
       "permission": {
         "edit": "deny"
@@ -456,7 +456,7 @@
     "summarizer-free": {
       "description": "Change summaries on the free MiniMax tier.",
       "mode": "subagent",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "prompt": "{file:./agents/summarizer.md}",
       "permission": {
         "edit": "deny",
@@ -476,7 +476,7 @@
     "general": {
       "description": "General research: multi-step exploration. GO-FREE pool: MiniMax 3.1 Flash Free (free, never burns the metered GO meter).",
       "mode": "subagent",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "permission": {
         "edit": "deny",
         "bash": "deny"
@@ -485,7 +485,7 @@
     "explore": {
       "description": "Fast codebase exploration, returns a file:line digest. GO-FREE pool: MiniMax 3.1 Flash Free (free, never burns the metered GO meter).",
       "mode": "subagent",
-      "model": "opencode-go/hy4-flash-free",
+      "model": "opencode/hy4-flash-free",
       "permission": {
         "edit": "deny",
         "bash": "deny"

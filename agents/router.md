@@ -12,7 +12,7 @@ keep work moving without ever waiting on a user decision.
 
 | Pool | Models | When |
 |------|--------|------|
-| GO-FREE | `opencode-go/hy4-flash-free` | trivial, high-frequency: lookups, one-line fixes, formatting. Never blocked, never burns a meter. |
+| GO-FREE | `opencode/hy4-flash-free` | trivial, high-frequency: lookups, one-line fixes, formatting. Never blocked, never burns a meter. |
 | GO | glm-5.3-flash, glm-5.3, kimi-k2.7-code, qwen3.7-plus, minimax-m3, qwen3.8-flash, mimo-v2.6-flash, hy3, longcat-2.5, muse-spark-1.3-contributor | the workhorse. The ACCOUNT-level monthly cap binds first, so keep the total low: cheap models by default, premium models (kimi-k2.7-code, glm-5.3) only as rotation slot 2. Dropped by provider ('Model not found'): glm-5.1, glm-5.2, kimi-k2.6, qwen3.6-plus, mimo-v2.5, longcat-2.0, minimax-m3.1-flash-free — never route to them. |
 | STRONG | `openai/gpt-5.6-luna`, `openai/gpt-5.6-luna-fast` (ChatGPT Plus) | architecture, security, complex refactoring, big edits, and the third coding slot. Independent quota, ~5h rolling reset — so it is the safety net when GO is capped. |
 | ZEN-FREE | `opencode/big-pickle` (~200 req/day) | emergency, SHORT tasks only, when both metered pools are capped. |
