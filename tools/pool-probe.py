@@ -25,10 +25,18 @@ Probe results:
   config      "Model not found"         -> status "blocked"    (fix the config)
   error       anything else             -> status AND checked_at left unchanged,
               detail saved in probe_detail (inconclusive: re-probe next run)
+
+CLI choice: the probe uses the newest opencode-cli.exe bundled with the
+OpenCode Desktop app when present (its auth matches the in-app subscription);
+override with --cli PATH or the OPENCODE_PROBE_CLI env var. The system
+`opencode` on PATH may be an older build with a stale workspace API key that
+answers 'subscription has ended' for the whole go pool — do not trust it for
+go probes.
 """
 
 import argparse
 import datetime
+import glob
 import json
 import os
 import re
@@ -86,16 +94,39 @@ def first_error_line(text):
     return (lines[0][:120] if lines else "no output")
 
 
-def probe(model, timeout):
+def find_cli(explicit=None):
+    """Resolve the opencode CLI used for probes.
+
+    Priority: --cli argument > OPENCODE_PROBE_CLI env var > the newest CLI
+    bundled with the OpenCode Desktop app (its auth matches the in-app
+    subscription) > `opencode` on PATH (may carry a stale workspace key and
+    give false negatives for the go pool).
+    """
+    if explicit:
+        return explicit
+    env_cli = os.environ.get("OPENCODE_PROBE_CLI")
+    if env_cli:
+        return env_cli
+    bundled = glob.glob(os.path.join(
+        os.environ.get("APPDATA", ""), "ai.opencode.desktop", "cli", "*", "opencode-cli.exe"))
+    if bundled:
+        def ver_key(path):
+            m = re.search(r"(\d+(?:\.\d+)+)", os.path.basename(os.path.dirname(path)))
+            return tuple(int(p) for p in m.group(1).split(".")) if m else (0,)
+        return max(bundled, key=ver_key)
+    return "opencode"
+
+
+def probe(model, timeout, cli):
     """Run one model with a one-word message; return (result, detail)."""
-    cmd = ["opencode", "run", "-m", model, PING]
+    cmd = [cli, "run", "-m", model, PING]
     try:
         proc = subprocess.run(
             cmd, capture_output=True, text=True,
             encoding="utf-8", errors="replace", timeout=timeout,
         )
     except FileNotFoundError:
-        return "error", "opencode executable not found on PATH"
+        return "error", "opencode executable not found: %s" % cli
     except subprocess.TimeoutExpired:
         return "error", "probe timed out after %ss" % timeout
     text = ANSI.sub("", (proc.stdout or "") + "\n" + (proc.stderr or ""))
@@ -113,6 +144,8 @@ def parse_args():
     ap.add_argument("--ttl", type=int, default=1200)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--timeout", type=int, default=90)
+    ap.add_argument("--cli", default="",
+                    help="opencode CLI executable; default: auto-detect (bundled desktop CLI first)")
     return ap.parse_args()
 
 
@@ -143,7 +176,7 @@ def main():
                 rows.append((name, model, pool.get("status"), "cached", "%.0fs ago" % age))
                 continue
 
-        result, detail = probe(model, args.timeout)
+        result, detail = probe(model, args.timeout, find_cli(args.cli))
         new_status = STATUS_FOR.get(result)
         before = pool.get("status")
         pool["probe_result"] = result

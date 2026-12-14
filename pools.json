@@ -3,8 +3,8 @@
     "go": {
       "provider": "opencode-go",
       "model": "opencode-go/glm-5.3-flash",
-      "status": "exhausted",
-      "note": "EXHAUSTED 2026-12-09 (in-app, account-level): implementer delegation aborted at launch with 'Your OpenCode Go limit is used up. Use balance is on, but the workspace balance is empty.' — the monthly account cap binds again. pool-probe.py is currently broken for EVERY pool ('Error: Unexpected error'), so pool state must be verified by an in-app delegation. Reroute coding to the STRONG pool (gpt-5.6-luna-fast) or Zen until the cap resets. Historical: ALIVE 2026-12-08 (evidence, NOT CLI probe): the account-level monthly limit was cleared and two in-app implementer delegations on qwen3.7-plus completed successfully (tag decoding 0011340, d0d7980, 3e1868d; KKT settings layout ff7c197, 363f723) — a model that answers is the only proof that counts. Historical: ALIVE 2026-11-29 (evidence, NOT CLI probe): this router session answers on opencode-go/glm-5.3-flash; opencode models opencode-go lists glm-5.3-flash as active. CAUTION — CLI PROBE IS BROKEN for the whole go pool: 'opencode run' (and therefore tools/pool-probe.py) uses CLI auth that is NOT subscribed to OpenCode Go and answers 'An active OpenCode Go subscription is required' even for models that answer fine in-app; probe results for go/go-free are false negatives until the CLI is re-authorized (/connect or login). Verify pool state by an in-app delegation, not by the CLI probe. DROPPED from catalog 2026-11-29: glm-5.2, mimo-v2.5, longcat-2.0, minimax-m3.1-flash-free (now metered as minimax-m3.1-flash). Agent configs updated 2026-11-29 (commit 'Update Go model ids after provider catalog change'). Historical: EXHAUSTED 2026-11-12 (probe): glm-5.3-flash 'Insufficient balance...'; EXHAUSTED 2026-10-21 opencode.log: Go usage limit exceeded on qwen3.7-plus; go-meter.py cannot see account-level limits. hy3 UNAVAILABLE 2026-12-08 (in-app): debugger delegation aborted at launch with 'Model unavailable: opencode-go/hy3'; CLI catalog check is broken ('no such column: project_id' in opencode models), so re-verification is impossible until the CLI is fixed; debugging chain moved one step to debugger-alt (glm-5.3). EXHAUSTED 2026-12-08 (in-app, account-level): implementer delegation returned 'OpenCode Go monthly usage limit reached' — the monthly account cap binds; the error itself advises switching to a free model, so free models in the subscription still answer. Coding rerouted to implementer-free (GO-FREE). The router kept answering on glm-5.3-flash at that moment.",
+      "status": "alive",
+      "note": "EXHAUSTED 2026-12-09 (in-app, account-level): implementer delegation aborted at launch with 'Your OpenCode Go limit is used up. Use balance is on, but the workspace balance is empty.' — the monthly account cap binds again. pool-probe.py is currently broken for EVERY pool ('Error: Unexpected error'), so pool state must be verified by an in-app delegation. Reroute coding to the STRONG pool (gpt-5.6-luna-fast) or Zen until the cap resets. Historical: ALIVE 2026-12-08 (evidence, NOT CLI probe): the account-level monthly limit was cleared and two in-app implementer delegations on qwen3.7-plus completed successfully (tag decoding 0011340, d0d7980, 3e1868d; KKT settings layout ff7c197, 363f723) — a model that answers is the only proof that counts. Historical: ALIVE 2026-11-29 (evidence, NOT CLI probe): this router session answers on opencode-go/glm-5.3-flash; opencode models opencode-go lists glm-5.3-flash as active. CAUTION — CLI PROBE IS BROKEN for the whole go pool: 'opencode run' (and therefore tools/pool-probe.py) uses CLI auth that is NOT subscribed to OpenCode Go and answers 'An active OpenCode Go subscription is required' even for models that answer fine in-app; probe results for go/go-free are false negatives until the CLI is re-authorized (/connect or login). Verify pool state by an in-app delegation, not by the CLI probe. DROPPED from catalog 2026-11-29: glm-5.2, mimo-v2.5, longcat-2.0, minimax-m3.1-flash-free (now metered as minimax-m3.1-flash). Agent configs updated 2026-11-29 (commit 'Update Go model ids after provider catalog change'). Historical: EXHAUSTED 2026-11-12 (probe): glm-5.3-flash 'Insufficient balance...'; EXHAUSTED 2026-10-21 opencode.log: Go usage limit exceeded on qwen3.7-plus; go-meter.py cannot see account-level limits. hy3 UNAVAILABLE 2026-12-08 (in-app): debugger delegation aborted at launch with 'Model unavailable: opencode-go/hy3'; CLI catalog check is broken ('no such column: project_id' in opencode models), so re-verification is impossible until the CLI is fixed; debugging chain moved one step to debugger-alt (glm-5.3). EXHAUSTED 2026-12-08 (in-app, account-level): implementer delegation returned 'OpenCode Go monthly usage limit reached' — the monthly account cap binds; the error itself advises switching to a free model, so free models in the subscription still answer. Coding rerouted to implementer-free (GO-FREE). The router kept answering on glm-5.3-flash at that moment. RESTORED 2026-12-14: the CLI probe works again — root cause of the false negatives was the system `opencode` on PATH (v1.18.29) carrying a stale workspace API key ('The OpenCode Go subscription for this API key's workspace has ended') while the desktop app runs its own CLI (ai.opencode.desktop\\cli\\2.4.4-x64\\opencode-cli.exe) sharing the valid in-app auth. tools/pool-probe.py now auto-selects the newest bundled desktop CLI (override: --cli / OPENCODE_PROBE_CLI); probe answered alive on opencode-go/glm-5.3-flash.",
       "agent_defaults": {
         "router": "opencode-go/glm-5.3-flash",
         "build": "opencode-go/qwen3.7-plus",
@@ -20,9 +20,9 @@
         "devops": "opencode-go/longcat-2.5",
         "summarizer": "opencode-go/muse-spark-1.3-contributor"
       },
-      "checked_at": "2026-11-23T13:50:12",
-      "probe_result": "error",
-      "probe_detail": "Error: Unexpected error"
+      "checked_at": "2026-12-14T16:28:10",
+      "probe_result": "alive",
+      "probe_detail": ""
     },
     "go-free": {
       "provider": "opencode-go",
@@ -36,7 +36,7 @@
         "explore": "opencode/hy4-flash-free",
         "small_model": "opencode/hy4-flash-free"
       },
-      "checked_at": "2026-12-14T15:59:21",
+      "checked_at": "2026-12-14T16:28:10",
       "probe_result": "alive",
       "probe_detail": ""
     },
@@ -51,9 +51,9 @@
         "security-auditor": "openai/gpt-5.6-luna",
         "strong-implementer": "openai/gpt-5.6-luna-fast"
       },
-      "checked_at": "2026-12-14T15:59:21",
+      "checked_at": "2026-12-14T16:28:10",
       "probe_result": "auth",
-      "probe_detail": "Error: Token refresh failed: 403"
+      "probe_detail": "Error: Request failed: 403"
     },
     "zen-free": {
       "provider": "opencode",
@@ -63,7 +63,7 @@
       "agent_defaults": {
         "zen-backup": "opencode/big-pickle"
       },
-      "checked_at": "2026-12-14T15:59:21",
+      "checked_at": "2026-12-14T16:28:10",
       "probe_result": "alive",
       "probe_detail": ""
     },
@@ -74,7 +74,7 @@
       "note": "BLOCKED — probe 2026-10-17 returned 'Forbidden'. UNUSABLE via opencode since 2026-09-26. The free Groq tier allows 8000 tokens/min, while opencode's system prompt (tools + AGENTS.md + agent instructions) is already ~10K tokens, so every request exceeds the limit and opencode retries ~30 times. Removed from all agents; the go-free pool (space-bunny) replaced it. Re-check only if a subagent with a very short prompt (e.g. summarizer) is ever needed again.",
       "checked_at": "2026-11-23T13:50:12",
       "probe_result": "error",
-      "probe_detail": "Error: Unexpected error"
+      "probe_detail": "probe timed out after 90s"
     }
   },
   "price_sheet": {
