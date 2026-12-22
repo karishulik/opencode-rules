@@ -69,7 +69,8 @@
     }
   },
   "plugin": [
-    "./plugins/remove-guard.ts"
+    "./plugins/remove-guard.ts",
+    "context-mode"
   ],
   "agent": {
     "build": {
