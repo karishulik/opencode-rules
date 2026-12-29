@@ -36,9 +36,9 @@
         "explore": "opencode/hy4-flash-free",
         "small_model": "opencode/hy4-flash-free"
       },
-      "checked_at": "2026-12-29T11:57:45",
-      "probe_result": "alive",
-      "probe_detail": ""
+      "checked_at": "2026-12-29T16:00:04",
+      "probe_result": "exhausted",
+      "probe_detail": "Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."
     },
     "strong": {
       "provider": "openai",
@@ -58,14 +58,14 @@
     "zen-free": {
       "provider": "opencode",
       "model": "opencode/big-pickle",
-      "status": "alive",
+      "status": "exhausted",
       "note": "ALIVE, restored 2026-10-17 on explicit user confirmation (previous cap: 201 requests used on 2026-09-25). EMERGENCY ONLY for SHORT tasks: Zen free tier ~200 requests/day, tracked per IP/device; official reset policy NOT published вЂ” it is not local midnight and not a strict 24h rolling window. Because Zen free is NOT part of the Go subscription, it is the only pool that can absorb work while both Go and ChatGPT Plus are capped вЂ” but only SHORT tasks (agent zen-backup, <= ~5 tool calls), because one heavy session can burn the whole daily budget. Status is maintained automatically by tools/pool-probe.py (--apply).",
       "agent_defaults": {
         "zen-backup": "opencode/big-pickle"
       },
-      "checked_at": "2026-12-29T11:55:22",
-      "probe_result": "alive",
-      "probe_detail": ""
+      "checked_at": "2026-12-29T16:00:04",
+      "probe_result": "exhausted",
+      "probe_detail": "Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."
     },
     "free": {
       "provider": "groq",
